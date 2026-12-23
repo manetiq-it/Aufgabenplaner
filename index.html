@@ -13,11 +13,13 @@
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --bg: #f2f4f9; --panel: #ffffff; --soft: #f0f3f8; --text: #131926; --muted: #586377; --line: #dfe4ed; --shadow: 0 1px 2px rgb(20 30 60 / .05), 0 6px 20px rgb(20 30 60 / .06);
   --danger: #b3261e; --warn: #8a5300; --good: #19703a;
+  --k-fix: #1257b8; --k-abo: #6440cf; --k-variabel: #955400; --k-einmalig: #0b6870; /* Kostenarten */
   --g-aufgaben: #6440cf; --g-kunden: #14734a; --g-finanzen: #955400; --g-verwaltung: #4c5d78; --on-group: #fff; /* Farben der Bereiche */
 }
 :root[data-mode="dunkel"] {
   --bg: #0a0e16; --panel: #131926; --soft: #1b2333; --text: #eef2f9; --muted: #9aa7bc; --line: #253046; --shadow: none;
   --danger: #ff9a90; --warn: #f7c46c; --good: #6fe0a0;
+  --k-fix: #6db0ff; --k-abo: #b09bff; --k-variabel: #ffbf52; --k-einmalig: #58d5dd;
   --g-aufgaben: #b09bff; --g-kunden: #5fdd9d; --g-finanzen: #ffbf52; --g-verwaltung: #a3b5cf; --on-group: #0a0e16;
 }
 /* ===== Ende Design ===== */
@@ -192,6 +194,8 @@ button.line:hover, .item:hover { background: var(--soft); } .item { background: 
 .item strong { font-weight: 600; } main section h3 { font-size: 16px; }
 thead th { background: color-mix(in srgb, var(--soft) 65%, transparent); padding-block: 10px; } th, td { border-color: color-mix(in srgb, var(--line) 70%, transparent); } td button.cell:hover { background: none; }
 .badge { border: 0; font-weight: 550; padding: 2px 11px; background: color-mix(in srgb, var(--muted) 18%, transparent); } .badge.good { background: color-mix(in srgb, var(--good) 17%, transparent); } .badge.bad { background: color-mix(in srgb, var(--danger) 17%, transparent); } .badge.wait { background: color-mix(in srgb, var(--warn) 17%, transparent); }
+.badge.tint { color: var(--c); background: color-mix(in srgb, var(--c) 17%, transparent); }
+.kpis.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .kpis button[aria-pressed=true] { outline: 2px solid var(--c); outline-offset: 2px; }
 .col { background: color-mix(in srgb, var(--panel) 60%, transparent); border-color: transparent; padding: 12px; border-radius: calc(var(--radius) + 2px); } .card { background: var(--panel); box-shadow: var(--shadow); padding: 13px 14px; font-weight: 600; cursor: grab; border-color: color-mix(in srgb, var(--line) 80%, transparent); } .card small { font-weight: 400; } .card:hover { border-color: var(--accent); background: var(--panel); }
 .cal { border-color: transparent; } .day .ev { --c: var(--accent); background: color-mix(in srgb, var(--c) 20%, transparent); font-weight: 500; } .day > button { background: none; }
 #quick input { background: var(--panel); box-shadow: var(--shadow); padding-inline: 15px; } #quick input, #quick button { min-height: 48px; }
@@ -202,7 +206,7 @@ dialog { border-color: color-mix(in srgb, var(--line) 80%, transparent); padding
 #login { background: radial-gradient(900px 500px at 50% 0, color-mix(in srgb, var(--accent) 22%, transparent), transparent); } #login form { box-shadow: 0 20px 60px rgb(0 0 0 / .18); border-color: transparent; padding: 36px; }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: rein .18s ease-out; } @keyframes rein { from { opacity: 0; transform: translateY(10px); } } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-@media (min-width: 1500px) { .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .kpis:not(.four) { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-height: 940px) and (min-width: 901px) { aside { padding-block: 14px; } #nav { gap: 7px; } #nav .group { padding-top: 7px; gap: 0; } #nav button { padding-block: 2px; font-size: 15px; } #nav .chip { width: 25px; height: 25px; } #nav .chip svg { width: 15px; height: 15px; } }
 @media (max-width: 900px) {
   #app { display: block; }
@@ -213,7 +217,7 @@ dialog { border-color: color-mix(in srgb, var(--line) 80%, transparent); padding
   .day { min-height: 74px; }
 }
 @media (max-width: 620px) {
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kpis button { padding: 14px; } .kpis strong { font-size: 22px; }
+  .kpis, .kpis.four { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .kpis button { padding: 14px; } .kpis strong { font-size: 22px; }
   .items > .hd { display: none; } .items > div { grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); padding-bottom: 10px; } .items > div > :first-child { grid-column: 1 / -1; }
   #quick { flex-wrap: wrap; } #quick input { flex-basis: 100%; } dialog { padding: 18px; }
 }
@@ -575,23 +579,44 @@ function pagePipeline() {
     board(STAGES.map(([k, l]) => [k, l, m => eur0(sum(m, x => x.value))]), D.deals, d => d.stage, d => h('button', { type: 'button', class: 'card', onclick: () => editDeal(d) }, d.title, h('small', {}, [custName(d.customer_id), eur(d.value)].filter(Boolean).join(', ')), d.close_date && h('small', {}, 'Geplant: ' + de(d.close_date))),
       (d, k) => run(() => ask(db.from('deals').update({ stage: k }).eq('id', d.id))))];
 }
-const noticeDate = k => k.end_date && plusDays(-k.notice_days, k.end_date);
-const perMonth = k => k.amount / { monatlich: 1, quartalsweise: 3, 'jährlich': 12 }[k.period];
+const COST = { fix: ['Fixkosten', 'einstellungen'], abo: ['Abo', 'kosten'], variabel: ['Variable Kosten', 'berichte'], einmalig: ['Einmalig', 'buchungen'] };
+const costType = k => COST[k.cost_type] ? k.cost_type : 'fix';
+const once = k => k.direction === 'ausgabe' && k.cost_type === 'einmalig';
+const costColor = t => `var(--k-${t})`;
+const noticeDate = k => k.track_notice && k.end_date && !once(k) ? plusDays(-k.notice_days, k.end_date) : null;
+const perMonth = k => once(k) ? 0 : k.amount / { monatlich: 1, quartalsweise: 3, 'jährlich': 12 }[k.period];
 function editContract(k, preset) {
-  editForm({ title: k ? 'Vertrag bearbeiten' : 'Neuer Vertrag', value: k || { direction: 'ausgabe', period: 'monatlich', active: true, notice_days: 30, next_date: today(), ...preset }, fields: [{ k: 'title', label: 'Bezeichnung', full: true, required: true, placeholder: 'z. B. Hosting oder Wartungsvertrag' },
-    { k: 'direction', label: 'Art', type: 'select', options: [['ausgabe', 'Ich zahle (Abo, Kosten)'], ['einnahme', 'Kunde zahlt (Vertrag)']] }, { k: 'customer_id', label: 'Kunde', type: 'select', nullable: true, options: custOptions() },
+  const e = editForm({ title: k ? 'Eintrag bearbeiten' : preset?.direction === 'einnahme' ? 'Neuer Vertrag' : 'Neue Kosten', value: k || { direction: 'ausgabe', cost_type: 'fix', period: 'monatlich', active: true, notice_days: 30, next_date: today(), ...preset }, fields: [{ k: 'title', label: 'Bezeichnung', full: true, required: true, placeholder: 'z. B. Hosting oder Wartungsvertrag' },
+    { k: 'direction', label: 'Wer zahlt?', type: 'select', options: [['ausgabe', 'Ich zahle (Kosten)'], ['einnahme', 'Kunde zahlt (Vertrag)']] }, { k: 'cost_type', label: 'Art der Kosten', type: 'select', options: Object.entries(COST).map(([t, x]) => [t, x[0]]) },
     { k: 'amount', label: 'Betrag in €', type: 'number', min: 0 }, { k: 'period', label: 'Zahlung', type: 'select', options: [['monatlich', 'Monatlich'], ['quartalsweise', 'Quartalsweise'], ['jährlich', 'Jährlich']] }, { k: 'next_date', label: 'Nächste Zahlung', type: 'date' }, { k: 'category', label: 'Kategorie', list: 'cats' },
-    { k: 'end_date', label: 'Läuft bis', type: 'date' }, { k: 'notice_days', label: 'Kündigungsfrist in Tagen', type: 'number', min: 0, step: 1 }, { k: 'notes', label: 'Notiz', type: 'textarea', full: true }, { k: 'active', label: 'Vertrag ist aktiv', type: 'checkbox' }],
-    save: store('contracts', k?.id), remove: drop('contracts', k?.id) });
+    { k: 'customer_id', label: 'Kunde', type: 'select', nullable: true, options: custOptions() }, { k: 'track_notice', label: 'Kündigungsfrist anzeigen und warnen', type: 'checkbox', full: true },
+    { k: 'end_date', label: 'Läuft bis', type: 'date' }, { k: 'notice_days', label: 'Kündigungsfrist in Tagen', type: 'number', min: 0, step: 1 }, { k: 'notes', label: 'Notiz', type: 'textarea', full: true }, { k: 'active', label: 'Aktiv (noch zu zahlen)', type: 'checkbox' }],
+    save: async d => {
+      if (d.direction === 'einnahme') d.cost_type = 'fix';
+      if (once(d)) { d.track_notice = false; d.end_date = null; }
+      if (!d.track_notice) { if (d.direction === 'ausgabe') d.end_date = null; }
+      else if (!d.end_date) throw new Error('Bitte „Läuft bis“ eintragen, sonst kann die Kündigungsfrist nicht berechnet werden.');
+      await store('contracts', k?.id)(d);
+    }, remove: drop('contracts', k?.id) });
+  const show = (f, on) => { e.fs[f].node.hidden = !on; }, sync = () => {
+    const out = e.fs.direction.get() === 'ausgabe', single = out && e.fs.cost_type.get() === 'einmalig', notice = !single && e.fs.track_notice.get();
+    show('cost_type', out); show('period', !single); show('track_notice', !single); show('end_date', notice || !out); show('notice_days', notice);
+  };
+  e.d.addEventListener('change', sync); sync();
 }
+let costFilter = '';
 function pageContracts(direction) {
-  const list = D.contracts.filter(k => k.direction === direction).sort((a, b) => b.active - a.active || (a.next_date || '9').localeCompare(b.next_date || '9')), out = direction === 'ausgabe', act = list.filter(k => k.active);
-  return [head(out ? 'Abos und laufende Kosten' : 'Verträge mit Kunden', btn('Neu', () => editContract(null, { direction }), 'main')),
-    h('p', { class: 'muted', style: 'margin-bottom:14px' }, `Aktiv: ${eur(sum(act, perMonth))} pro Monat, ${eur(sum(act, perMonth) * 12)} pro Jahr`),
-    table([['Bezeichnung', k => k.title], out ? ['Kategorie', k => k.category] : ['Kunde', k => custName(k.customer_id)], ['Zahlung', k => k.period], ['Nächste Zahlung', k => h('span', { class: k.active && k.next_date && k.next_date <= today() ? 'late' : '' }, de(k.next_date))], ['Kündigen bis', k => de(noticeDate(k))], ['Status', k => badge(k.active ? 'Aktiv' : 'Beendet', k.active && 'good')], ['Betrag', k => eur(k.amount), 'num'],
-      ['', k => k.active && k.next_date && k.next_date <= today() && h('button', { type: 'button', onclick: e => { e.stopPropagation(); bookContract(k); } }, 'Buchen')]], list, editContract)];
+  const out = direction === 'ausgabe', every = D.contracts.filter(k => k.direction === direction).sort((a, b) => b.active - a.active || (a.next_date || '9').localeCompare(b.next_date || '9')), act = every.filter(k => k.active), list = every.filter(k => !out || !costFilter || costType(k) === costFilter);
+  const notice = list.some(noticeDate), due = k => k.active && k.next_date && k.next_date <= today();
+  const cards = out && h('div', { class: 'kpis four' }, Object.entries(COST).map(([t, [label, ic]]) => { const mine = act.filter(k => costType(k) === t);
+    return h('button', { type: 'button', style: `--c: ${costColor(t)}`, 'aria-pressed': costFilter === t, onclick: () => { costFilter = costFilter === t ? '' : t; render(); } }, chip(ic, costColor(t)), h('span', {}, label), h('strong', {}, eur(t === 'einmalig' ? sum(mine, k => k.amount) : sum(mine, perMonth))), h('span', {}, t === 'einmalig' ? 'noch offen' : 'pro Monat')); }));
+  const cols = [['Bezeichnung', k => k.title], out ? ['Art', k => h('span', { class: 'badge tint', style: `--c: ${costColor(costType(k))}` }, COST[costType(k)][0])] : ['Kunde', k => custName(k.customer_id)], out && ['Kategorie', k => k.category], ['Zahlung', k => once(k) ? 'einmal' : k.period], ['Nächste Zahlung', k => h('span', { class: due(k) ? 'late' : '' }, once(k) && !k.active ? '' : de(k.next_date))],
+    notice && ['Kündigen bis', k => de(noticeDate(k))], ['Status', k => badge(k.active ? 'Aktiv' : once(k) ? 'Bezahlt' : 'Beendet', k.active && 'good')], ['Betrag', k => eur(k.amount), 'num'], ['', k => due(k) && h('button', { type: 'button', onclick: e => { e.stopPropagation(); bookContract(k); } }, 'Buchen')]].filter(Boolean);
+  return [head(out ? 'Abos und Kosten' : 'Verträge mit Kunden', btn('Neu', () => editContract(null, { direction, ...(out && costFilter && { cost_type: costFilter }) }), 'main')), cards,
+    h('p', { class: 'muted', style: 'margin:16px 0' }, `Laufend zusammen: ${eur(sum(act, perMonth))} pro Monat, ${eur(sum(act, perMonth) * 12)} pro Jahr`, out && costFilter && [' ', btn('Alle anzeigen', () => { costFilter = ''; render(); })]),
+    table(cols, list, editContract, null, costFilter ? 'Keine Einträge dieser Art.' : undefined)];
 }
-const bookContract = k => run(() => ask(db.rpc('book_contract', { contract: k.id })), 'Gebucht. Der nächste Termin ist gesetzt.');
+const bookContract = k => run(() => ask(db.rpc('book_contract', { contract: k.id })), once(k) ? 'Gebucht und als bezahlt markiert.' : 'Gebucht. Der nächste Termin ist gesetzt.');
 
 /* ==================== Angebote und Rechnungen ==================== */
 const TPL = { color: '#1f4e8c', logo_pos: 'right', invoice_prefix: 'RE-{jahr}-', offer_prefix: 'AN-{jahr}-',
@@ -770,7 +795,7 @@ const lastMonths = n => Array.from({ length: n }, (_, i) => addMonths(today().sl
 function forecast() { // nächste 3 Monate: offene Rechnungen und laufende Verträge
   const cur = today().slice(0, 7), out = [0, 1, 2].map(i => ({ m: addMonths(cur, i), a: 0, b: 0 })), put = (d, dir, v) => { const o = out.find(x => x.m === (d.slice(0, 7) < cur ? cur : d.slice(0, 7))); if (o) o[dir === 'einnahme' ? 'a' : 'b'] += Number(v); };
   D.documents.filter(d => d.kind === 'rechnung' && d.status === 'offen').forEach(d => put(d.due_date || today(), 'einnahme', d.gross));
-  D.contracts.filter(k => k.active && k.next_date).forEach(k => { const step = { monatlich: 1, quartalsweise: 3, 'jährlich': 12 }[k.period]; for (let m = k.next_date.slice(0, 7); m <= out[2].m; m = addMonths(m, step)) { if (k.end_date && m > k.end_date.slice(0, 7)) break; put(m, k.direction, k.amount); } });
+  D.contracts.filter(k => k.active && k.next_date).forEach(k => { const step = { monatlich: 1, quartalsweise: 3, 'jährlich': 12 }[k.period]; for (let m = k.next_date.slice(0, 7); m <= out[2].m; m = addMonths(m, step)) { if (k.end_date && m > k.end_date.slice(0, 7)) break; put(m, k.direction, k.amount); if (once(k)) break; } });
   return out;
 }
 let repYear = null;
@@ -793,7 +818,7 @@ function notices() {
   D.mails.filter(m => m.status === 'fehler' && m.document_id && !D.mails.some(n => n.document_id === m.document_id && n.id > m.id)).forEach(m => out.push(['Mail nicht gesendet: ' + m.subject, m.error, 'Fehler', () => showDoc(byId('documents', m.document_id)), 'late']));
   D.documents.filter(d => d.status === 'offen' && d.due_date && d.due_date < T).forEach(d => out.push([docName(d) + (d.kind === 'rechnung' ? ' ist überfällig' : ' ist abgelaufen'), d.customer?.name, d.kind === 'rechnung' ? eur(d.gross) : '', () => showDoc(d), 'late']));
   D.contracts.filter(k => k.active && k.next_date && k.next_date <= T).forEach(k => out.push(['Zahlung fällig: ' + k.title, 'Anklicken zum Buchen: ' + (k.direction === 'ausgabe' ? 'Abos und Kosten' : 'Verträge'), eur(k.amount), () => go(k.direction === 'ausgabe' ? 'kosten' : 'vertraege')]));
-  D.contracts.filter(k => k.active && k.end_date && noticeDate(k) >= T && noticeDate(k) <= soon).forEach(k => out.push(['Kündigungsfrist endet: ' + k.title, '', de(noticeDate(k)), () => editContract(k), 'late']));
+  D.contracts.filter(k => k.active && noticeDate(k) && noticeDate(k) >= T && noticeDate(k) <= soon).forEach(k => out.push(['Kündigungsfrist endet: ' + k.title, '', de(noticeDate(k)), () => editContract(k), 'late']));
   D.budgets.forEach(b => { if (monthSum(T.slice(0, 7), 'ausgabe', x => x.category === b.category) > Number(b.amount)) out.push(['Budget überschritten: ' + b.category, '', '', () => go('budgets'), 'late']); });
   return out;
 }
