@@ -13,10 +13,12 @@
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --bg: #eef1f1; --panel: #fff; --text: #17211f; --muted: #5a6866; --line: #d6dddb;
   --danger: #b3261e; --warn: #8a5300; --good: #19703a;
+  --g-aufgaben: #6440cf; --g-kunden: #19703a; --g-finanzen: #8f5200; --g-verwaltung: #51605d; --on-group: #fff; /* Farben der Menübereiche */
 }
 :root[data-mode="dunkel"] {
   --bg: #111716; --panel: #1a2221; --text: #e8eeec; --muted: #9caaa7; --line: #2f3b39;
   --danger: #ff9a90; --warn: #f0bd6a; --good: #7fd49a;
+  --g-aufgaben: #b7a2ff; --g-kunden: #6fd896; --g-finanzen: #f5bb4a; --g-verwaltung: #aebcb9; --on-group: #10160f;
 }
 /* ===== Ende Design ===== */
 
@@ -42,7 +44,7 @@ label > * { font-size: 16px; color: var(--text); }
 #login form { width: min(370px, 100%); display: grid; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.5); padding: 30px; }
 #login h1 { font-size: 25px; }
 
-#app { display: grid; grid-template-columns: 232px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; min-height: 100vh; }
+#app { display: grid; grid-template-columns: 256px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; min-height: 100vh; }
 aside { padding: 30px 14px 20px 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 aside h1 { font-size: 19px; padding-left: 12px; overflow-wrap: anywhere; }
 nav { display: grid; gap: 2px; }
@@ -142,6 +144,15 @@ progress { width: 100%; height: 10px; accent-color: var(--accent); } progress.ov
 svg text { fill: var(--muted); font-size: 12px; } .key { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; font-size: 14px; color: var(--muted); } .key i { width: 12px; height: 12px; border-radius: 3px; }
 #toast { border: 0; margin: 0; inset: auto auto 22px 50%; }
 #menu { display: none; }
+#nav { gap: 10px; }
+#nav .group { --g: var(--accent); border: 1px solid color-mix(in srgb, var(--g) 32%, var(--line)); background: color-mix(in srgb, var(--g) 7%, var(--panel)); border-radius: var(--radius); padding: 5px; display: grid; gap: 1px; }
+#nav .group p { color: var(--g); font-weight: 650; font-size: 14px; padding: 3px 8px 4px; }
+#nav button { padding: 5px 8px; justify-content: flex-start; align-items: center; border-radius: min(var(--radius), 8px); }
+#nav button svg { width: 18px; height: 18px; flex: none; color: var(--g); }
+#nav button span:last-child { margin-left: auto; } #nav button span.count:not(:empty) { background: var(--g); color: var(--on-group); border-radius: 20px; padding: 0 8px; font-size: 14px; font-weight: 600; }
+#nav button:hover { background: color-mix(in srgb, var(--g) 18%, transparent); border-color: transparent; }
+#nav button[aria-current=true] { background: var(--g); color: var(--on-group); } #nav .start button[aria-current=true] { color: var(--on-accent); }
+#nav button[aria-current=true] svg { color: inherit; } #nav button[aria-current=true] span.count { background: none; color: inherit; }
 @media (max-width: 900px) {
   #app { display: block; }
   aside { position: static; height: auto; padding: 14px 16px 0; display: grid; grid-template-columns: 1fr auto; align-items: center; }
@@ -361,7 +372,7 @@ function taskInfo(t) {
 function taskRow(t) {
   const box = h('input', { type: 'checkbox', checked: !!t.done_at, 'aria-label': t.title + ' erledigt' }); box.onchange = () => toggle(t, box);
   const info = taskInfo(t);
-  return h('li', { class: t.done_at ? 'done' : '' }, h('label', { class: 'tick' }, box), h('button', { class: 'item', type: 'button', onclick: () => editTask(t) }, h('strong', {}, t.title), info.length && h('small', {}, info)));
+  return h('li', { class: t.done_at ? 'done' : '' }, h('label', { class: 'tick' }, box), h('button', { class: 'item', type: 'button', onclick: () => editTask(t) }, h('strong', {}, t.title), info.length > 0 && h('small', {}, info)));
 }
 function checklistField(value) {
   const box = h('div'), add = (x = { text: '', done: false }) => {
@@ -414,7 +425,7 @@ function pageTasks(view = 'heute') {
     out.replaceChildren(...parts.length ? parts.map(([l, items, c]) => h('section', {}, h('h3', { class: c }, l), h('ul', {}, items.map(taskRow)))) : [h('p', { class: 'empty' }, q ? 'Keine Aufgabe gefunden.' : view === 'heute' ? 'Heute steht nichts an.' : 'Hier sind keine Aufgaben.')]);
   };
   draw();
-  return [head(V[view][0], lists.length && h('select', { 'aria-label': 'Liste filtern', onchange: e => { taskList = e.target.value; draw(); } }, h('option', { value: '' }, 'Alle Listen'), lists.map(l => h('option', { value: l, selected: l === taskList }, l))),
+  return [head(V[view][0], lists.length > 0 && h('select', { 'aria-label': 'Liste filtern', onchange: e => { taskList = e.target.value; draw(); } }, h('option', { value: '' }, 'Alle Listen'), lists.map(l => h('option', { value: l, selected: l === taskList }, l))),
       h('input', { type: 'search', placeholder: 'Suchen', 'aria-label': 'Aufgaben durchsuchen', value: taskQuery, oninput: e => { taskQuery = e.target.value.trim(); draw(); } })),
     tabs(Object.entries(V).map(([k, x]) => [k, x[0]]), view, k => go('aufgaben/' + k)),
     h('form', { id: 'quick', onsubmit: e => { e.preventDefault(); const title = input.value.trim(); if (!title) return editTask();
@@ -638,7 +649,7 @@ function showDoc(doc) {
   const dl = dialog(docName(d), h('div', { class: 'stack' }, h('div', { class: 'head', style: 'margin:0' }, h('h2', {}, docName(d)), badge(state, cls)),
     lines([['Kunde', '', d.customer?.name || custName(d.customer_id)], ['Datum', '', de(d.doc_date)], d.due_date && [inv ? 'Zahlbar bis' : 'Gültig bis', '', de(d.due_date)], d.paid_at && ['Bezahlt am', '', de(d.paid_at)], d.storno_of && ['Storniert', '', byId('documents', d.storno_of)?.number]].filter(Boolean)),
     h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, d.items.map(i => h('tr', {}, h('td', {}, i.text), h('td', { class: 'num' }, `${numDe(i.qty)} ${i.unit || ''}`), h('td', { class: 'num' }, eur(i.qty * i.price))))), h('tfoot', {}, h('tr', {}, h('td', {}, `Gesamt (netto ${eur(s.net)})`), h('td'), h('td', { class: 'num' }, eur(d.gross)))))),
-    mails.length && h('div', {}, mails.map(m => h('p', {}, badge(...MS[m.status]), ` an ${m.recipient} am ${de(iso(new Date(m.created_at)))}`, m.status === 'fehler' && h('span', { class: 'late' }, ': ' + m.error)))),
+    mails.length > 0 && h('div', {}, mails.map(m => h('p', {}, badge(...MS[m.status]), ` an ${m.recipient} am ${de(iso(new Date(m.created_at)))}`, m.status === 'fehler' && h('span', { class: 'late' }, ': ' + m.error)))),
     d.status === 'entwurf' && h('p', { class: 'muted' }, 'Beim Fertigstellen bekommt der Beleg eine Nummer. Danach kann er nicht mehr geändert werden.'), err,
     h('div', { class: 'actions' }, btn('Schließen', () => dl.close()), btn('PDF öffnen', () => openPdf(d)),
       d.status !== 'entwurf' && d.status !== 'storno' && btn('Duplizieren', () => copy(d.kind)),
@@ -794,14 +805,31 @@ async function readLogo(file) { // verkleinern, damit PDF und Mail klein bleiben
 
 /* ==================== Menü und Seiten ==================== */
 const ROUTES = { dashboard: pageDashboard, aufgaben: pageTasks, kanban: pageKanban, kalender: pageCalendar, kunden: pageCustomers, kunde: pageCustomer, pipeline: pagePipeline, vertraege: () => pageContracts('einnahme'), rechnungen: () => pageDocs('rechnung'), angebote: () => pageDocs('angebot'), buchungen: pageTx, kosten: () => pageContracts('ausgabe'), budgets: pageBudgets, berichte: pageReports, einstellungen: pageSettings };
-const MENU = [['dashboard', 'Dashboard'], 'Aufgaben', ['aufgaben', 'Liste'], ['kanban', 'Kanban'], ['kalender', 'Kalender'], 'Kunden', ['kunden', 'Kunden und Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebote'], ['vertraege', 'Verträge'], 'Finanzen', ['rechnungen', 'Rechnungen'], ['buchungen', 'Buchungen'], ['kosten', 'Abos und Kosten'], ['budgets', 'Budgets'], ['berichte', 'Berichte'], 'Verwaltung', ['einstellungen', 'Einstellungen']];
+const MENU = [ // [Überschrift, Farbe, Einträge]
+  ['', '', [['dashboard', 'Dashboard']]],
+  ['Aufgaben', 'aufgaben', [['aufgaben', 'Liste'], ['kanban', 'Kanban'], ['kalender', 'Kalender']]],
+  ['Kunden', 'kunden', [['kunden', 'Kunden und Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebote'], ['vertraege', 'Verträge']]],
+  ['Finanzen', 'finanzen', [['rechnungen', 'Rechnungen'], ['buchungen', 'Buchungen'], ['kosten', 'Abos und Kosten'], ['budgets', 'Budgets'], ['berichte', 'Berichte']]],
+  ['Verwaltung', 'verwaltung', [['einstellungen', 'Einstellungen'], ['design', 'Design', () => openDesign()], ['abmelden', 'Abmelden', () => db.auth.signOut({ scope: 'local' })]]]];
+const ICONS = {
+  dashboard: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z', aufgaben: 'M9 6h12M9 12h12M9 18h12M3 6l1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3 18l1.5 1.5L7 16.5', kanban: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z', kalender: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',
+  kunden: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7M18 15.5c2.500.8 4 2.500 4 5.500', pipeline: 'M3 4h18l-7 9v6l-4 2v-8z', angebote: 'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6', vertraege: 'M4 20l4-1L20 7l-3-3L5 16zM13 20h7',
+  rechnungen: 'M5 3v18l2.500-1.500L10 21l2-1.500 2 1.500 2.500-1.500L19 21V3zM9 8h6M9 12h6', buchungen: 'M7 4v14M7 4L3.500 7.500M7 4l3.500 3.500M17 20V6M17 20l-3.500-3.500M17 20l3.500-3.500', kosten: 'M20 11a8 8 0 0 0-14-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14 4l3-3M21 20v-6h-6', budgets: 'M12 3a9 9 0 1 0 9 9h-9zM16 3.500A9 9 0 0 1 20.500 8H16z', berichte: 'M4 20V10M10 20V4M16 20v-7M21 20H2',
+  einstellungen: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', design: 'M12 3s7 7 7 11.500a7 7 0 0 1-14 0C5 10 12 3 12 3z', abmelden: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9' };
+function icon(id) {
+  const ns = 'http://www.w3.org/2000/svg', e = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) e.setAttribute(k, v);
+  p.setAttribute('d', ICONS[id]); e.append(p); return e;
+}
 const go = r => { if (location.hash === '#' + r) render(); else location.hash = r; };
 let lastRoute = '';
 function render() {
   if (!loaded) return;
   const hash = decodeURIComponent(location.hash.slice(1)) || 'dashboard', [name, arg] = hash.split('/'), page = ROUTES[name] || pageDashboard, late = D.documents.filter(d => d.kind === 'rechnung' && d.status === 'offen' && d.due_date < today()).length;
   const count = { aufgaben: openTasks().filter(t => t.due_date && t.due_date <= today()).length, rechnungen: late };
-  $('#nav').replaceChildren(...MENU.map(m => typeof m === 'string' ? h('p', {}, m) : h('button', { type: 'button', 'aria-current': m[0] === name || (m[0] === 'kunden' && name === 'kunde'), onclick: () => { closeMenu(); go(m[0]); } }, h('span', {}, m[1]), h('span', {}, count[m[0]] || ''))), btn(h('span', {}, 'Design'), openDesign), btn(h('span', {}, 'Abmelden'), () => db.auth.signOut({ scope: 'local' })));
+  const current = name === 'kunde' ? 'kunden' : ROUTES[name] ? name : 'dashboard';
+  const link = (id, label, fn) => h('button', { type: 'button', 'aria-current': id === current, onclick: () => { closeMenu(); fn ? fn() : go(id); } }, icon(id), h('span', {}, label), h('span', { class: 'count' }, count[id] || ''));
+  $('#nav').replaceChildren(...MENU.map(([title, key, items]) => h('div', { class: 'group ' + (title ? '' : 'start'), style: key && `--g: var(--g-${key})` }, title && h('p', {}, title), items.map(i => link(...i)))));
   const opts = a => [...new Set(a.filter(Boolean))].sort().map(value => h('option', { value }));
   $('#lists').replaceChildren(...opts(D.tasks.map(t => t.list))); $('#cats').replaceChildren(...opts([...D.transactions, ...D.contracts, ...D.budgets].map(x => x.category)));
   const own = D.mails.filter(m => !m.recipient && ['gesendet', 'fehler'].includes(m.status)).sort((a, b) => a.id - b.id).at(-1);
