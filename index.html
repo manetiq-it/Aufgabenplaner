@@ -471,7 +471,7 @@ function editCustomer(c, preset) {
   editForm({ title: c ? 'Kunde bearbeiten' : 'Neuer Kunde', wide: true, value: c || { type: 'kunde', ...preset }, fields: [
     { k: 'name', label: 'Firma oder Name', required: true }, { k: 'type', label: 'Art', type: 'select', options: Object.entries(CTYPE) },
     { k: 'contact', label: 'Ansprechpartner' }, { k: 'email', label: 'E-Mail', type: 'email' }, { k: 'phone', label: 'Telefon', type: 'tel' }, { k: 'street', label: 'Straße und Nr.' },
-    { k: 'zip', label: 'PLZ' }, { k: 'city', label: 'Ort' }, { k: 'country', label: 'Land', placeholder: 'nur bei Ausland' }, { k: 'vat_id', label: 'USt-IdNr.' },
+    { k: 'zip', label: 'PLZ' }, { k: 'city', label: 'Ort' }, { k: 'country', label: 'Land', placeholder: 'nur bei Ausland' }, { k: 'vat_id', label: land().id },
     { k: 'notes', label: 'Notiz', type: 'textarea', full: true }, { k: 'contacts', label: 'Weitere Kontakte', type: 'custom', make: contactsField }],
     save: store('customers', c?.id), remove: c && (async () => { await drop('customers', c.id)(); go('kunden'); }) });
 }
@@ -490,7 +490,7 @@ function pageCustomer(id) {
   const box = (title, add, content) => h('div', { class: 'box' }, h('div', { class: 'head' }, h('h3', {}, title), add), content);
   return [head(c.name, btn('Bearbeiten', () => editCustomer(c)), btn('Nachfassen', () => editTask(null, { title: 'Nachfassen: ' + c.name, customer_id: id, due_date: plusDays(7), due_time: '09:00', remind_minutes: 0 })), btn('Neues Angebot', () => editDoc(null, { kind: 'angebot', customer_id: id })), btn('Neue Rechnung', () => editDoc(null, { kind: 'rechnung', customer_id: id }), 'main')),
     h('div', { class: 'grid2 page' },
-      box('Stammdaten', badge(CTYPE[c.type]), lines([['Kundennummer', '', c.no], c.contact && ['Ansprechpartner', '', c.contact], c.email && ['E-Mail', '', c.email], c.phone && ['Telefon', '', c.phone], (c.street || c.city) && ['Anschrift', '', [c.street, `${c.zip} ${c.city}`.trim(), c.country].filter(Boolean).join(', ')], c.vat_id && ['USt-IdNr.', '', c.vat_id], c.notes && [c.notes, 'Notiz', ''],
+      box('Stammdaten', badge(CTYPE[c.type]), lines([['Kundennummer', '', c.no], c.contact && ['Ansprechpartner', '', c.contact], c.email && ['E-Mail', '', c.email], c.phone && ['Telefon', '', c.phone], (c.street || c.city) && ['Anschrift', '', [c.street, `${c.zip} ${c.city}`.trim(), c.country].filter(Boolean).join(', ')], c.vat_id && [land().id, '', c.vat_id], c.notes && [c.notes, 'Notiz', ''],
         ...c.contacts.map(k => [k.name || k.email, k.role, [k.email, k.phone].filter(Boolean).join(', ')])].filter(Boolean))),
       box('Offene Aufgaben', btn('Neu', () => editTask(null, { customer_id: id })), lines(mine('tasks').filter(t => !t.done_at).sort(taskSort).map(t => [t.title, '', t.due_date ? dateText(t) : '', () => editTask(t), isLate(t) && 'late']), 'Keine offenen Aufgaben.')),
       box('Angebote und Rechnungen', '', lines(mine('documents').map(d => [docName(d), docState(d)[0], eur(d.gross), () => showDoc(d)]), 'Noch keine Belege.')),
@@ -549,6 +549,12 @@ function totals(items) {
   const net = round2(sum(Object.values(rates), x => x)), vats = Object.entries(rates).map(([r, n]) => [Number(r), round2(n * r / 100)]).filter(x => x[0]).sort((a, b) => b[0] - a[0]), vat = round2(sum(vats, x => x[1]));
   return { net, vats, vat, gross: round2(net + vat) };
 }
+/* Steuerregeln je Land */
+const LANDS = {
+  AT: { name: 'Österreich', rates: [20, 13, 10, 4.9, 0], id: 'UID-Nr.', register: 'Firmenbuch', small: 'Umsatzsteuerfrei aufgrund der Kleinunternehmerregelung (§ 6 Abs. 1 Z 27 UStG).' },
+  DE: { name: 'Deutschland', rates: [19, 7, 0], id: 'USt-IdNr.', register: 'Handelsregister', small: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.' } };
+const land = (c = S.company) => LANDS[c.land] || LANDS.AT;
+const noVat = items => items.map(i => ({ ...i, vat: 0 }));
 /* PDF: Aufbau der Rechnungsvorlage */
 let pdfLib;
 function loadPdf() {
@@ -556,12 +562,13 @@ function loadPdf() {
   return pdfLib ||= add('pdfmake.min.js', 'sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs').then(() => add('vfs_fonts.js', 'sha384-pv+tpy6KGI5sKXJDf7oGPdvyVNKYXfAmDYpZ3r3PNP0d13PJQ6YMiiAEndd5sU15'));
 }
 function pdfDefinition(d, company = { ...S.company, ...d.company, logo: S.company.logo }, t = tpl()) {
+  if (!d.number && company.small) { const items = noVat(d.items); d = { ...d, items, gross: totals(items).gross }; }
   const c = d.customer || byId('customers', d.customer_id) || {}, s = totals(d.items), inv = d.kind === 'rechnung', storno = d.status === 'storno', color = t.color;
   const title = storno ? 'Stornorechnung' : t[pre(d) + '_title'], L = 71, small = { fontSize: 8, color: '#555555' };
-  const info = [[storno || inv ? 'Rechnungsnummer' : 'Angebotsnummer', d.number || 'ENTWURF'], ['Datum', de(d.doc_date)], d.service_date && ['Leistungsdatum', d.service_date], !storno && d.due_date && [inv ? 'Fällig am' : 'Gültig bis', de(d.due_date)], c.no && ['Kundennummer', String(c.no)], c.vat_id && ['Ihre USt-IdNr.', c.vat_id]].filter(Boolean);
+  const info = [[storno || inv ? 'Rechnungsnummer' : 'Angebotsnummer', d.number || 'ENTWURF'], ['Datum', de(d.doc_date)], d.service_date && ['Leistungsdatum', d.service_date], !storno && d.due_date && [inv ? 'Fällig am' : 'Gültig bis', de(d.due_date)], c.no && ['Kundennummer', String(c.no)], c.vat_id && ['Ihre ' + land(company).id, c.vat_id]].filter(Boolean);
   const address = [c.name, c.contact, c.street, `${c.zip || ''} ${c.city || ''}`.trim(), c.country].filter(Boolean).join('\n');
   const cell = (text, alignment) => ({ text, alignment }), hd = (text, alignment) => ({ text, alignment, bold: true, color });
-  const foot = [[company.name, company.owner, company.street, `${company.zip || ''} ${company.city || ''}`], [company.phone && 'Tel. ' + company.phone, company.email, company.web], [company.bank, company.iban && 'IBAN ' + company.iban, company.bic && 'BIC ' + company.bic], [company.tax_no && 'Steuernr. ' + company.tax_no, company.vat_id && 'USt-IdNr. ' + company.vat_id, company.register]].map(x => x.map(y => (y || '').trim()).filter(Boolean).join('\n')).filter(Boolean);
+  const foot = [[company.name, company.owner, company.street, `${company.zip || ''} ${company.city || ''}`], [company.phone && 'Tel. ' + company.phone, company.email, company.web], [company.bank, company.iban && 'IBAN ' + company.iban, company.bic && 'BIC ' + company.bic], [company.tax_no && 'Steuernr. ' + company.tax_no, company.vat_id && land(company).id + ' ' + company.vat_id, company.register]].map(x => x.map(y => (y || '').trim()).filter(Boolean).join('\n')).filter(Boolean);
   return {
     pageSize: 'A4', pageMargins: [L, 50, 57, 105], defaultStyle: { fontSize: 10, lineHeight: 1.2 }, info: { title: `${title} ${d.number || 'Entwurf'}`, author: company.name || '' },
     watermark: d.number ? undefined : { text: 'ENTWURF', color: '#999999', opacity: .15 },
@@ -579,7 +586,7 @@ function pdfDefinition(d, company = { ...S.company, ...d.company, logo: S.compan
         ...d.items.map((i, n) => [String(n + 1), i.text, cell(`${numDe(i.qty)} ${i.unit || ''}`.trim(), 'right'), cell(eur(i.price), 'right'), cell(company.small ? '' : `${numDe(i.vat)} %`, 'right'), cell(eur(round2(i.qty * i.price)), 'right')])] },
         layout: { hLineWidth: i => i === 1 ? 1 : .4, vLineWidth: () => 0, hLineColor: i => i === 1 ? color : '#cccccc', paddingTop: () => 5, paddingBottom: () => 4, paddingLeft: () => 3, paddingRight: () => 3 } },
       { unbreakable: true, margin: [0, 10, 0, 16], columns: [{ text: '', width: '*' }, { width: 220, table: { widths: ['*', 'auto'], body: [...(company.small ? [] : [['Nettobetrag', cell(eur(s.net), 'right')], ...s.vats.map(([r, v]) => [`zzgl. ${numDe(r)} % USt.`, cell(eur(v), 'right')])]), [{ text: 'Gesamtbetrag', bold: true, fontSize: 12 }, { text: eur(s.gross), bold: true, fontSize: 12, alignment: 'right' }]] }, layout: 'noBorders' }] },
-      company.small && { text: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.', margin: [0, 0, 0, 10] },
+      company.small && { text: land(company).small, margin: [0, 0, 0, 10] },
       d.outro && { text: fill(d.outro, d) }].filter(Boolean)
   };
 }
@@ -590,13 +597,13 @@ async function openPdf(d) {
   try { const url = URL.createObjectURL(await makePdf(pdfDefinition(d), 'getBlob')); if (w) w.location = url; else h('a', { href: url, download: fileName(d) }).click(); } catch (e) { w?.close(); toast(message(e)); }
 }
 function itemsField(value) {
-  const box = h('div', { class: 'items' }, h('div', { class: 'hd' }, ['Beschreibung', 'Menge', 'Einheit', 'Preis netto', 'USt.', ''].map(x => h('span', {}, x)))), total = h('p', { class: 'num', style: 'margin-top:10px' }), small = S.company.small;
+  const box = h('div', { class: 'items' }, h('div', { class: 'hd' }, ['Beschreibung', 'Menge', 'Einheit', 'Preis netto', 'USt.', ''].map(x => h('span', {}, x)))), total = h('p', { class: 'num', style: 'margin-top:10px' }), small = S.company.small, rates = land().rates;
   const get = () => [...box.children].slice(1).map(r => r.get()).filter(x => x.text || x.price);
   const calc = () => { const t = totals(get()); total.textContent = small ? 'Gesamt ' + eur(t.gross) : `Netto ${eur(t.net)}, USt. ${eur(t.vat)}, Gesamt ${eur(t.gross)}`; };
-  const add = (x = { qty: 1, unit: 'Std.', vat: 19 }) => {
+  const add = (x = { qty: 1, unit: 'Std.', vat: rates[0] }) => {
     const mk = (k, l, type) => h('input', { value: x[k] ?? '', type: type || 'text', step: 'any', 'aria-label': l, placeholder: l, maxLength: type ? undefined : 1000 });
     const i = { text: mk('text', 'Beschreibung'), qty: mk('qty', 'Menge', 'number'), unit: mk('unit', 'Einheit'), price: mk('price', 'Preis', 'number') };
-    const vat = h('select', { 'aria-label': 'Umsatzsteuer', disabled: small }, [19, 7, 0].map(v => h('option', { value: v, selected: v === Number(small ? 0 : x.vat) }, v + ' %')));
+    const vat = h('select', { 'aria-label': 'Umsatzsteuer', disabled: small }, [...new Set([...rates, small ? 0 : Number(x.vat)])].map(v => h('option', { value: v, selected: v === Number(small ? 0 : x.vat) }, numDe(v) + ' %')));
     const r = h('div', {}, i.text, i.qty, i.unit, i.price, vat, btn('×', () => { r.remove(); calc(); }, 'icon')); r.lastChild.setAttribute('aria-label', 'Position entfernen');
     r.get = () => ({ text: i.text.value.trim(), qty: Number(i.qty.value) || 0, unit: i.unit.value.trim(), price: Number(i.price.value) || 0, vat: Number(vat.value) }); box.append(r); return i.text;
   };
@@ -635,7 +642,9 @@ function showDoc(doc) {
     d.status === 'entwurf' && h('p', { class: 'muted' }, 'Beim Fertigstellen bekommt der Beleg eine Nummer. Danach kann er nicht mehr geändert werden.'), err,
     h('div', { class: 'actions' }, btn('Schließen', () => dl.close()), btn('PDF öffnen', () => openPdf(d)),
       d.status !== 'entwurf' && d.status !== 'storno' && btn('Duplizieren', () => copy(d.kind)),
-      d.status === 'entwurf' && [btn('Bearbeiten', () => { dl.close(); editDoc(d); }), sure('Fertigstellen', 'Jetzt endgültig fertigstellen?', act(rpc('finalize_document')), 'main')],
+      d.status === 'entwurf' && [btn('Bearbeiten', () => { dl.close(); editDoc(d); }), sure('Fertigstellen', 'Jetzt endgültig fertigstellen?', act(async () => { // Entwurf kann noch Steuer aus der Zeit vor der Umstellung enthalten
+        if (S.company.small && d.items.some(i => i.vat)) await ask(db.from('documents').update({ items: noVat(d.items) }).eq('id', d.id));
+        return rpc('finalize_document')(); }), 'main')],
       !inv && d.status === 'offen' && [btn('Abgelehnt', status('abgelehnt')), btn('Angenommen', status('angenommen'))],
       !inv && d.number && d.status !== 'abgelehnt' && btn('Rechnung daraus machen', () => copy('rechnung')),
       inv && ['offen', 'bezahlt'].includes(d.status) && sure('Stornieren', 'Wirklich stornieren?', act(rpc('cancel_invoice')), ''),
@@ -754,16 +763,16 @@ function pageSettings(tab = 'firma') {
     btn('Kunden (CSV)', () => csv('Kunden.csv', [['Nr', 'Name', 'Art', 'Ansprechpartner', 'E-Mail', 'Telefon', 'Straße', 'PLZ', 'Ort'], ...D.customers.map(c => [c.no, c.name, c.type, c.contact, c.email, c.phone, c.street, c.zip, c.city])])),
     btn('Rechnungen (CSV)', () => csv('Rechnungen.csv', [['Nummer', 'Datum', 'Kunde', 'Status', 'Netto', 'USt', 'Brutto', 'Bezahlt am'], ...D.documents.filter(d => d.kind === 'rechnung' && d.number).map(d => [d.number, de(d.doc_date), d.customer?.name, docState(d)[0], ...[d.net, d.vat, d.gross].map(n => String(n).replace('.', ',')), de(d.paid_at)])]))))];
   const firm = tab === 'firma';
-  const fields = firm ? [{ k: 'name', label: 'Firmenname' }, { k: 'owner', label: 'Inhaber', hint: 'Bei Einzelunternehmen der volle Name' }, { k: 'street', label: 'Straße und Nr.' }, { k: 'zip', label: 'PLZ' }, { k: 'city', label: 'Ort' }, { k: 'phone', label: 'Telefon' }, { k: 'email', label: 'E-Mail (Antworten gehen hierhin)', type: 'email' }, { k: 'web', label: 'Webseite' },
-    { k: 'tax_no', label: 'Steuernummer' }, { k: 'vat_id', label: 'USt-IdNr.' }, { k: 'register', label: 'Handelsregister' }, { k: 'payment_days', label: 'Zahlungsziel in Tagen', type: 'number', min: 0, step: 1, empty: 14 }, { k: 'bank', label: 'Bank' }, { k: 'iban', label: 'IBAN' }, { k: 'bic', label: 'BIC' }, { k: 'small', label: 'Kleinunternehmer (§ 19 UStG, ohne Umsatzsteuer)', type: 'checkbox' }]
+  const fields = firm ? [{ k: 'land', label: 'Land (bestimmt die Steuersätze)', type: 'select', options: Object.entries(LANDS).map(([k, x]) => [k, x.name]) }, { k: 'name', label: 'Firmenname' }, { k: 'owner', label: 'Inhaber', hint: 'Bei Einzelunternehmen der volle Name' }, { k: 'street', label: 'Straße und Nr.' }, { k: 'zip', label: 'PLZ' }, { k: 'city', label: 'Ort' }, { k: 'phone', label: 'Telefon' }, { k: 'email', label: 'E-Mail (Antworten gehen hierhin)', type: 'email' }, { k: 'web', label: 'Webseite' },
+    { k: 'tax_no', label: 'Steuernummer' }, { k: 'vat_id', label: land().id }, { k: 'register', label: land().register, placeholder: 'z. B. FN 123456a, LG Wien' }, { k: 'payment_days', label: 'Zahlungsziel in Tagen', type: 'number', min: 0, step: 1, empty: 14 }, { k: 'bank', label: 'Bank' }, { k: 'iban', label: 'IBAN' }, { k: 'bic', label: 'BIC' }, { k: 'small', label: 'Kleinunternehmer (Rechnungen ohne Umsatzsteuer)', type: 'checkbox' }]
     : [{ k: 'color', label: 'Farbe', type: 'color' }, { k: 'logo_pos', label: 'Logo', type: 'select', options: [['right', 'Rechts'], ['left', 'Links']] }, ...[['invoice', 'Rechnung'], ['offer', 'Angebot']].flatMap(([p, n]) => [{ k: p + '_title', label: `${n}: Überschrift` }, { k: p + '_prefix', label: `${n}: Anfang der Nummer` }, { k: p + '_intro', label: `${n}: Text davor`, type: 'textarea', full: true, rows: 4 }, { k: p + '_outro', label: `${n}: Text danach`, type: 'textarea', full: true, rows: 5 }, { k: p + '_mail_subject', label: `${n}: Betreff der Mail`, full: true }, { k: p + '_mail', label: `${n}: Text der Mail`, type: 'textarea', full: true, rows: 6 }]), { k: 'footer', label: 'Zusätzliche Fußzeile', full: true }];
-  const value = firm ? { payment_days: 14, ...S.company } : tpl(), fs = Object.fromEntries(fields.map(f => [f.k, field(f, value[f.k])])), data = () => Object.fromEntries(fields.map(f => [f.k, fs[f.k].get()]));
+  const value = firm ? { payment_days: 14, land: 'AT', ...S.company } : tpl(), fs = Object.fromEntries(fields.map(f => [f.k, field(f, value[f.k])])), data = () => Object.fromEntries(fields.map(f => [f.k, fs[f.k].get()]));
   const err = h('p', { class: 'error', role: 'alert', hidden: true }), save = h('button', { class: 'main' }, 'Speichern');
   let logo = S.company.logo || '', more = [], collect;
   if (firm) {
     const img = h('img', { src: logo || undefined, alt: 'Logo', hidden: !logo, style: 'max-width:200px;max-height:80px;background:#fff;padding:6px;border-radius:6px' });
     const file = h('input', { type: 'file', accept: 'image/*', onchange: async () => { try { logo = await readLogo(file.files[0]); img.src = logo; img.hidden = false; } catch { toast('Das Bild konnte nicht gelesen werden.'); } } });
-    const sender = field({ k: 'sender', label: 'Absender für Angebote und Rechnungen', placeholder: 'MANETIQ <rechnung@deine-domain.de>', hint: 'Die Domain muss bei Resend bestätigt sein.', full: true }, S.sender), rn = field({ k: 'rn', label: 'Nächste Rechnungsnummer', type: 'number', min: 1, step: 1, empty: 1 }, S.invoice_next), an = field({ k: 'an', label: 'Nächste Angebotsnummer', type: 'number', min: 1, step: 1, empty: 1 }, S.offer_next);
+    const sender = field({ k: 'sender', label: 'Absender für Angebote und Rechnungen', placeholder: 'MANETIQ <rechnung@manetiq.at>', hint: 'Die Domain muss bei Resend bestätigt sein.', full: true }, S.sender), rn = field({ k: 'rn', label: 'Nächste Rechnungsnummer', type: 'number', min: 1, step: 1, empty: 1 }, S.invoice_next), an = field({ k: 'an', label: 'Nächste Angebotsnummer', type: 'number', min: 1, step: 1, empty: 1 }, S.offer_next);
     more = [sender.node, rn.node, an.node, h('label', { class: 'full' }, 'Logo', file), img, btn('Logo entfernen', () => { logo = ''; img.hidden = true; })];
     collect = () => ({ company: { ...data(), logo }, sender: sender.get(), invoice_next: rn.get(), offer_next: an.get() });
   } else collect = () => ({ template: data() });
@@ -771,7 +780,7 @@ function pageSettings(tab = 'firma') {
     !firm && h('p', { class: 'muted' }, 'Platzhalter: {nummer}, {kunde}, {ansprechpartner}, {betrag}, {datum}, {faellig}, {leistung}, {firma}, bei der Nummer {jahr}'), h('div', { class: 'grid2' }, fields.map(f => fs[f.k].node), more), err, h('div', { class: 'actions' }, save));
   if (firm) return [...top, form];
   const frame = h('iframe', { title: 'Vorschau der Vorlage' }); let timer, url, kind = 'rechnung';
-  const preview = async () => { const t = data(), p = kind === 'rechnung' ? 'invoice' : 'offer', vat = S.company.small ? 0 : 19, items = [{ text: 'Einrichtung Kassensystem', qty: 3, unit: 'Std.', price: 85, vat }, { text: 'Bondrucker', qty: 1, unit: 'Stk.', price: 199, vat }];
+  const preview = async () => { const t = data(), p = kind === 'rechnung' ? 'invoice' : 'offer', vat = S.company.small ? 0 : land().rates[0], items = [{ text: 'Einrichtung Kassensystem', qty: 3, unit: 'Std.', price: 85, vat }, { text: 'Bondrucker', qty: 1, unit: 'Stk.', price: 199, vat }];
     const d = { kind, number: t[p + '_prefix'].replace('{jahr}', today().slice(0, 4)) + '0001', status: 'offen', doc_date: today(), due_date: plusDays(14), service_date: de(today()), items, gross: totals(items).gross, subject: 'Beispiel', intro: t[p + '_intro'], outro: t[p + '_outro'], customer: { name: 'Musterkunde GmbH', contact: 'Erika Muster', street: 'Musterstraße 12', zip: '12345', city: 'Musterstadt', no: 1001 } };
     try { const blob = await makePdf(pdfDefinition(d, S.company, { ...TPL, ...t }), 'getBlob'); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); frame.src = url + '#toolbar=0&view=FitH'; } catch (e) { toast(message(e)); } };
   form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(preview, 700); }); setTimeout(preview, 0);
