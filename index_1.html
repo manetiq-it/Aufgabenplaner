@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aufgabenplaner</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><path d='M9 16.5l5 5 9-11' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+/* ===== DEIN DESIGN: Farben hier ändern (Akzent, Ecken und Dichte auch in der App unter "Design") ===== */
+:root {
+  --accent: #0f766e; --on-accent: #fff; --radius: 10px; --row: 12px;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --bg: #eef1f1; --panel: #fff; --text: #17211f; --muted: #5a6866; --line: #d6dddb;
+  --danger: #b3261e; --warn: #8a5300;
+}
+:root[data-mode="dunkel"] {
+  --bg: #111716; --panel: #1a2221; --text: #e8eeec; --muted: #9caaa7; --line: #2f3b39;
+  --danger: #ff9a90; --warn: #f0bd6a;
+}
+/* ===== Ende Design ===== */
+
+:root { color-scheme: light; --link: color-mix(in srgb, var(--accent) 80%, black); }
+:root[data-mode="dunkel"] { color-scheme: dark; --link: color-mix(in srgb, var(--accent) 50%, white); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 var(--font); }
+h1, h2, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); padding: 9px 15px; }
+button:hover { border-color: var(--muted); }
+button:disabled { opacity: .55; cursor: default; }
+button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.plain { border-color: transparent; background: none; }
+button.danger { color: var(--danger); }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; }
+input:not([type=checkbox], [type=color]), select, textarea { width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 9px 11px; min-height: 43px; }
+label { display: grid; gap: 5px; font-size: 14px; color: var(--muted); min-width: 0; }
+label > * { font-size: 16px; color: var(--text); }
+
+#login { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+#login form { width: min(370px, 100%); display: grid; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.5); padding: 30px; }
+#login h1 { font-size: 25px; }
+
+#app { display: grid; grid-template-columns: 236px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; min-height: 100vh; }
+aside { padding: 30px 14px 20px 20px; display: flex; flex-direction: column; gap: 22px; }
+aside h1 { font-size: 19px; padding-left: 12px; overflow-wrap: anywhere; }
+nav { display: grid; gap: 2px; }
+nav button { display: flex; gap: 10px; justify-content: space-between; text-align: left; border-color: transparent; background: none; padding: 8px 12px; }
+nav button span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+nav button span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+nav button[aria-current=true] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+nav button[aria-current=true] span:last-child { color: inherit; }
+#listTitle { font-size: 14px; color: var(--muted); padding: 0 12px 5px; }
+.foot { margin-top: auto; display: flex; flex-wrap: wrap; }
+.foot button { padding: 8px 12px; color: var(--muted); }
+
+main { padding: 28px 24px 70px; }
+.head { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.head h2 { font-size: 27px; line-height: 1.2; overflow-wrap: anywhere; }
+.head input { max-width: 230px; }
+#quick { display: flex; gap: 8px; margin-bottom: 26px; }
+#quick input { flex: 1; min-width: 0; }
+#mailError { border: 1px solid var(--danger); color: var(--danger); border-radius: var(--radius); padding: 11px 14px; margin-bottom: 18px; overflow-wrap: anywhere; }
+
+section { margin-bottom: 26px; }
+section h3 { margin: 0 0 8px; font-size: 15px; }
+section h3.late { color: var(--danger); }
+ul { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+li { display: flex; align-items: flex-start; gap: 4px; }
+li + li { border-top: 1px solid var(--line); }
+.tick { padding: var(--row) 6px var(--row) 15px; display: block; cursor: pointer; }
+.tick input { appearance: none; width: 22px; height: 22px; margin: 1px 0 0; display: block; border: 2px solid var(--muted); border-radius: min(var(--radius), 11px); cursor: pointer; }
+.tick input:hover { border-color: var(--accent); }
+.tick input:checked { border-color: var(--accent); background: var(--accent); }
+.tick input:checked::after { content: ""; display: block; width: 6px; height: 11px; margin: 1px auto; border: solid var(--on-accent); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.item { flex: 1; min-width: 0; text-align: left; border: 0; background: none; border-radius: 0; padding: var(--row) 15px var(--row) 8px; }
+.item:focus-visible { outline-offset: -3px; }
+.item strong { font-weight: 550; display: block; overflow-wrap: anywhere; }
+.item small { display: flex; flex-wrap: wrap; gap: 1px 14px; font-size: 14px; color: var(--muted); }
+.item .late { color: var(--danger); } .item .high { color: var(--warn); font-weight: 600; }
+.done strong { text-decoration: line-through; color: var(--muted); }
+.empty { color: var(--muted); padding: 34px 0; }
+
+dialog { width: min(540px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.5); background: var(--panel); color: var(--text); padding: 24px; }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog form { display: grid; gap: 15px; }
+dialog h2 { font-size: 21px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+textarea { min-height: 88px; resize: vertical; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.actions .danger { margin-right: auto; }
+input[type=color] { width: 100%; height: 43px; padding: 4px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); cursor: pointer; }
+.error { color: var(--danger); font-size: 15px; }
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 11px 18px; border-radius: var(--radius); max-width: calc(100vw - 32px); }
+
+@media (max-width: 760px) {
+  #app { display: block; }
+  aside { padding: 14px 16px 0; gap: 10px; }
+  aside h1 { padding: 0; }
+  nav { display: flex; overflow-x: auto; gap: 6px; padding: 3px; }
+  nav button { flex: none; border-color: var(--line); background: var(--panel); max-width: 220px; }
+  #listTitle { display: none; }
+  .foot { position: absolute; top: 7px; right: 8px; margin: 0; background: var(--bg); }
+  main { padding: 18px 16px 70px; }
+  .head h2 { font-size: 23px; } .head input { max-width: 150px; }
+}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <form>
+    <h1>Aufgabenplaner</h1>
+    <label>E-Mail <input name="email" type="email" autocomplete="username" required></label>
+    <label>Passwort <input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="error" role="alert" hidden></p>
+    <button class="main">Anmelden</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <aside>
+    <h1 id="appName">Aufgabenplaner</h1>
+    <nav id="views" aria-label="Ansichten"></nav>
+    <div id="listBox"><p id="listTitle">Listen</p><nav id="lists" aria-label="Listen"></nav></div>
+    <div class="foot"><button class="plain" id="openDesign">Design</button><button class="plain" id="logout">Abmelden</button></div>
+  </aside>
+  <main>
+    <div class="head"><h2 id="viewTitle"></h2><input id="search" type="search" placeholder="Suchen" aria-label="Aufgaben durchsuchen"></div>
+    <p id="mailError" role="alert" hidden></p>
+    <form id="quick">
+      <input id="quickTitle" maxlength="200" placeholder="Neue Aufgabe" aria-label="Titel der neuen Aufgabe" autocomplete="off">
+      <button type="button" id="quickMore">Mit Termin</button>
+      <button class="main">Anlegen</button>
+    </form>
+    <div id="content"></div>
+  </main>
+</div>
+
+<dialog id="editor" aria-labelledby="editorTitle">
+  <form>
+    <h2 id="editorTitle"></h2>
+    <label>Titel <input name="title" maxlength="200" required autocomplete="off"></label>
+    <label>Notiz <textarea name="notes" maxlength="5000"></textarea></label>
+    <div class="two">
+      <label>Fällig am <input name="due_date" type="date"></label>
+      <label>Uhrzeit <input name="due_time" type="time"></label>
+      <label>Erinnerung per Mail <select name="remind_minutes">
+        <option value="">Keine</option><option value="0">Zum Termin</option><option value="15">15 Minuten vorher</option>
+        <option value="60">1 Stunde vorher</option><option value="1440">1 Tag vorher</option><option value="10080">1 Woche vorher</option></select></label>
+      <label>Wiederholung <select name="repeat">
+        <option value="">Keine</option><option value="täglich">Täglich</option><option value="wöchentlich">Wöchentlich</option><option value="monatlich">Monatlich</option></select></label>
+      <label>Liste <input name="list" list="listNames" maxlength="60" placeholder="z. B. Arbeit" autocomplete="off"></label>
+      <label>Priorität <select name="priority"><option value="hoch">Hoch</option><option value="normal">Normal</option><option value="niedrig">Niedrig</option></select></label>
+    </div>
+    <datalist id="listNames"></datalist>
+    <p class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="danger" id="remove">Löschen</button>
+      <button type="button" data-close>Abbrechen</button>
+      <button class="main">Speichern</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="design" aria-labelledby="designTitle">
+  <form>
+    <h2 id="designTitle">Design</h2>
+    <label>Name der App <input name="name" maxlength="40"></label>
+    <div class="two">
+      <label>Farbe <input name="accent" type="color"></label>
+      <label>Hell oder dunkel <select name="mode"><option value="auto">Wie das Gerät</option><option value="hell">Hell</option><option value="dunkel">Dunkel</option></select></label>
+      <label>Ecken <select name="radius"><option value="2">Eckig</option><option value="10">Leicht rund</option><option value="18">Rund</option></select></label>
+      <label>Zeilenabstand <select name="row"><option value="7">Kompakt</option><option value="12">Normal</option><option value="18">Luftig</option></select></label>
+    </div>
+    <p class="error" role="alert" hidden></p>
+    <div class="actions"><button type="button" data-close>Abbrechen</button><button class="main">Speichern</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let db, tasks = [], view = 'heute', listFilter = null, editing = null, toastTimer;
+
+/* ---------- Datum ---------- */
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const plusDays = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };
+const isLate = t => t.due_date && !t.done_at &&
+  (t.due_date < plusDays(0) || (t.due_date === plusDays(0) && t.due_time && new Date(`${t.due_date}T${t.due_time}`) < new Date()));
+function dateText(t) {
+  const names = { [plusDays(-1)]: 'Gestern', [plusDays(0)]: 'Heute', [plusDays(1)]: 'Morgen' };
+  const day = names[t.due_date] || new Date(t.due_date + 'T12:00').toLocaleDateString('de-DE',
+    { weekday: 'short', day: 'numeric', month: 'short', ...(t.due_date.slice(0, 4) !== plusDays(0).slice(0, 4) && { year: 'numeric' }) });
+  return day + (t.due_time ? `, ${t.due_time.slice(0, 5)} Uhr` : '');
+}
+
+/* ---------- Design ---------- */
+const DEFAULTS = { name: 'Aufgabenplaner', accent: '#0f766e', mode: 'auto', radius: '10', row: '12' };
+let design = { ...DEFAULTS };
+try { design = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('design') || '{}') }; } catch {}
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+function applyDesign(d) {
+  const r = document.documentElement;
+  const [R, G, B] = [1, 3, 5].map(i => parseInt(d.accent.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+  r.style.setProperty('--accent', d.accent);
+  r.style.setProperty('--on-accent', .2126 * R + .7152 * G + .0722 * B > .18 ? '#000' : '#fff');
+  r.style.setProperty('--radius', d.radius + 'px');
+  r.style.setProperty('--row', d.row + 'px');
+  r.dataset.mode = d.mode === 'auto' ? (darkQuery.matches ? 'dunkel' : 'hell') : d.mode;
+  $('#appName').textContent = $('#login h1').textContent = document.title = d.name || DEFAULTS.name;
+}
+darkQuery.addEventListener('change', () => applyDesign(design));
+applyDesign(design);
+
+/* ---------- Hilfen ---------- */
+function toast(text) {
+  $('#toast').textContent = text; $('#toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500);
+}
+function message(error) {
+  if (/Failed to fetch|NetworkError|Load failed/i.test(error.message)) return 'Keine Verbindung zur Datenbank. Prüfe das Internet und ob das Supabase-Projekt pausiert ist.';
+  if (/Invalid login/i.test(error.message)) return 'E-Mail oder Passwort stimmt nicht.';
+  if (/row-level security/i.test(error.message)) return 'Dieses Konto hat keinen Zugriff. Login-Mail und Mail in der Datenbank müssen gleich sein.';
+  return error.message;
+}
+function showError(form, text) { const p = form.querySelector('.error'); p.textContent = text || ''; p.hidden = !text; }
+async function ask(promise) { const { data, error } = await promise; if (error) throw error; return data; }
+async function busy(form, fn) {
+  const b = form.querySelector('button.main'); b.disabled = true;
+  if (form.querySelector('.error')) showError(form);
+  try { await fn(); } catch (e) { form.querySelector('.error') ? showError(form, message(e)) : toast(message(e)); }
+  finally { b.disabled = false; }
+}
+
+/* ---------- Daten ---------- */
+async function load() {
+  tasks = await ask(db.from('tasks').select('*').order('created_at', { ascending: false }));
+  render();
+  const [last] = await ask(db.from('mails').select('status,error').in('status', ['gesendet', 'fehler']).order('id', { ascending: false }).limit(1));
+  $('#mailError').hidden = last?.status !== 'fehler';
+  if (last?.status === 'fehler') $('#mailError').textContent = 'Die letzte Mail konnte nicht gesendet werden: ' + last.error;
+}
+async function toggle(task, box) {
+  box.disabled = true;
+  try {
+    if (task.done_at) await ask(db.from('tasks').update({ done_at: null }).eq('id', task.id));
+    else {
+      const next = await ask(db.rpc('complete_task', { task_id: task.id }));
+      toast(next.done_at ? 'Erledigt.' : 'Erledigt. Nächster Termin: ' + dateText(next));
+    }
+    await load();
+  } catch (e) { box.disabled = false; box.checked = !!task.done_at; toast(message(e)); }
+}
+
+/* ---------- Anzeige ---------- */
+const VIEWS = {
+  heute: ['Heute', t => !t.done_at && t.due_date && t.due_date <= plusDays(0)],
+  woche: ['Nächste 7 Tage', t => !t.done_at && t.due_date && t.due_date <= plusDays(7)],
+  alle: ['Alle offenen', t => !t.done_at],
+  erledigt: ['Erledigt', t => !!t.done_at]
+};
+function navButton(label, count, active, onClick) {
+  const b = el('button'); b.append(el('span', '', label), el('span', '', count || ''));
+  b.setAttribute('aria-current', active); b.onclick = onClick; return b;
+}
+function render() {
+  const names = [...new Set(tasks.map(t => t.list).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
+  if (listFilter && !names.includes(listFilter)) listFilter = null;
+  $('#views').replaceChildren(...Object.entries(VIEWS).map(([k, [label, test]]) =>
+    navButton(label, k === 'erledigt' ? '' : tasks.filter(test).length, !listFilter && view === k, () => { view = k; listFilter = null; render(); })));
+  $('#listBox').hidden = !names.length;
+  $('#lists').replaceChildren(...names.map(n =>
+    navButton(n, tasks.filter(t => t.list === n && !t.done_at).length, listFilter === n, () => { listFilter = n; render(); })));
+  $('#listNames').replaceChildren(...names.map(n => { const o = el('option'); o.value = n; return o; }));
+
+  const query = $('#search').value.trim().toLowerCase();
+  $('#viewTitle').textContent = query ? 'Suche' : listFilter || VIEWS[view][0];
+  const test = query ? t => `${t.title} ${t.notes} ${t.list}`.toLowerCase().includes(query)
+    : listFilter ? t => t.list === listFilter && !t.done_at : VIEWS[view][1];
+  const rank = { hoch: 0, normal: 1, niedrig: 2 };
+  const found = tasks.filter(test).sort((a, b) =>
+    (a.due_date || '9').localeCompare(b.due_date || '9') || (a.due_time || '99').localeCompare(b.due_time || '99') || rank[a.priority] - rank[b.priority]);
+
+  const today = plusDays(0), tomorrow = plusDays(1);
+  const groups = [
+    ['Überfällig', t => !t.done_at && t.due_date && t.due_date < today, 'late'],
+    ['Heute', t => !t.done_at && t.due_date === today],
+    ['Morgen', t => !t.done_at && t.due_date === tomorrow],
+    ['Später', t => !t.done_at && t.due_date > tomorrow],
+    ['Ohne Datum', t => !t.done_at && !t.due_date],
+    ['Erledigt', t => t.done_at]
+  ];
+  const out = [];
+  for (const [label, inGroup, cls] of groups) {
+    const items = found.filter(inGroup);
+    if (!items.length) continue;
+    if (label === 'Erledigt') items.sort((a, b) => b.done_at.localeCompare(a.done_at));
+    const s = el('section'), ul = el('ul');
+    s.append(el('h3', cls, label), ul); ul.append(...items.map(row)); out.push(s);
+  }
+  if (!out.length) out.push(el('p', 'empty', query ? 'Keine Aufgabe gefunden.' : view === 'heute' && !listFilter ? 'Heute steht nichts an.' : 'Hier sind keine Aufgaben.'));
+  $('#content').replaceChildren(...out);
+}
+function row(t) {
+  const li = el('li', t.done_at ? 'done' : ''), lab = el('label', 'tick'), box = el('input'), b = el('button', 'item'), info = el('small');
+  box.type = 'checkbox'; box.checked = !!t.done_at; box.setAttribute('aria-label', `${t.title} erledigt`);
+  box.onchange = () => toggle(t, box);
+  lab.append(box);
+  b.append(el('strong', '', t.title));
+  if (t.due_date) info.append(el('span', isLate(t) ? 'late' : '', dateText(t)));
+  if (t.priority !== 'normal') info.append(el('span', t.priority === 'hoch' ? 'high' : '', t.priority === 'hoch' ? 'Wichtig' : 'Niedrige Priorität'));
+  if (t.list && t.list !== listFilter) info.append(el('span', '', t.list));
+  if (t.repeat) info.append(el('span', '', t.repeat));
+  if (t.remind_at && !t.reminded_at && !t.done_at) info.append(el('span', '', 'Erinnerung aktiv'));
+  if (t.notes) info.append(el('span', '', 'Notiz'));
+  if (info.childNodes.length) b.append(info);
+  b.onclick = () => openEditor(t);
+  li.append(lab, b); return li;
+}
+
+/* ---------- Bearbeiten ---------- */
+const editor = $('#editor'), form = $('#editor form'), F = form.elements;
+function openEditor(task, title = '') {
+  editing = task;
+  $('#editorTitle').textContent = task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe';
+  const t = task || { title, notes: '', list: listFilter || '', priority: 'normal', due_date: plusDays(0), due_time: '', remind_minutes: '', repeat: '' };
+  for (const k of ['title', 'notes', 'list', 'priority', 'due_date', 'due_time', 'remind_minutes', 'repeat']) F[k].value = t[k] ?? '';
+  F.due_time.value = (t.due_time || '').slice(0, 5);
+  $('#remove').hidden = !task; $('#remove').textContent = 'Löschen';
+  showError(form); syncDate(); editor.showModal(); F.title.focus();
+}
+function syncDate() { for (const k of ['due_time', 'remind_minutes', 'repeat']) F[k].disabled = !F.due_date.value; }
+F.due_date.oninput = syncDate;
+form.onsubmit = e => {
+  e.preventDefault();
+  busy(form, async () => {
+    const on = !!F.due_date.value;
+    const data = { title: F.title.value.trim(), notes: F.notes.value.trim(), list: F.list.value.trim(), priority: F.priority.value,
+      due_date: F.due_date.value || null, due_time: on && F.due_time.value || null,
+      remind_minutes: on && F.remind_minutes.value !== '' ? Number(F.remind_minutes.value) : null, repeat: on && F.repeat.value || null };
+    if (!data.title) throw new Error('Bitte einen Titel eingeben.');
+    const saved = await ask(editing ? db.from('tasks').update(data).eq('id', editing.id).select().single() : db.from('tasks').insert(data).select().single());
+    const missed = saved.remind_at && new Date(saved.remind_at) <= new Date();
+    toast(missed ? 'Gespeichert. Der Erinnerungszeitpunkt ist schon vorbei.' : editing ? 'Gespeichert.' : 'Angelegt. Die Mail ist unterwegs.');
+    if (!editing) $('#quickTitle').value = '';
+    editor.close(); await load();
+  });
+};
+$('#remove').onclick = async e => {
+  if (e.target.textContent === 'Löschen') { e.target.textContent = 'Wirklich löschen?'; return; }
+  try { await ask(db.from('tasks').delete().eq('id', editing.id)); editor.close(); toast('Gelöscht.'); await load(); }
+  catch (err) { showError(form, message(err)); }
+};
+$('#quickMore').onclick = () => openEditor(null, $('#quickTitle').value.trim());
+$('#quick').onsubmit = e => {
+  e.preventDefault();
+  const title = $('#quickTitle').value.trim();
+  if (!title) return openEditor(null);
+  busy(e.target, async () => {
+    await ask(db.from('tasks').insert({ title, list: listFilter || '', due_date: view === 'heute' && !listFilter ? plusDays(0) : null }));
+    $('#quickTitle').value = ''; toast('Angelegt. Die Mail ist unterwegs.');
+    if (!listFilter && (view === 'erledigt' || view === 'woche')) view = 'alle';
+    await load();
+  });
+};
+$('#search').oninput = render;
+
+/* ---------- Design-Dialog (Vorschau sofort, gespeichert im Konto) ---------- */
+const dForm = $('#design form'), readDesign = () => Object.fromEntries(new FormData(dForm));
+$('#openDesign').onclick = () => { for (const k in DEFAULTS) dForm.elements[k].value = design[k]; showError(dForm); $('#design').showModal(); };
+dForm.oninput = () => applyDesign(readDesign());
+$('#design').onclose = () => applyDesign(design);
+dForm.onsubmit = e => {
+  e.preventDefault();
+  busy(dForm, async () => {
+    const d = readDesign();
+    await ask(db.auth.updateUser({ data: { design: d } }));
+    useDesign(d); $('#design').close();
+  });
+};
+function useDesign(d) { design = { ...DEFAULTS, ...d }; try { localStorage.setItem('design', JSON.stringify(design)); } catch {} applyDesign(design); }
+document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+
+/* ---------- Anmeldung ---------- */
+let shownFor;
+function showSession(session) {
+  const id = session?.user.id || null;
+  if (id === shownFor) return;
+  shownFor = id;
+  $('#login').hidden = !!id; $('#app').hidden = !id;
+  if (!id) { tasks = []; $('#content').replaceChildren(); return; }
+  if (session.user.user_metadata?.design) useDesign(session.user.user_metadata.design);
+  load().catch(e => toast(message(e)));
+}
+$('#login form').onsubmit = e => {
+  e.preventDefault();
+  const f = e.target;
+  busy(f, async () => { await ask(db.auth.signInWithPassword({ email: f.elements.email.value.trim(), password: f.elements.password.value })); f.reset(); });
+};
+$('#logout').onclick = () => db.auth.signOut({ scope: 'local' });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && shownFor) load().catch(() => {}); });
+
+const cfg = window.APP_CONFIG;
+if (!cfg || cfg.url.includes('DEIN-PROJEKT') || cfg.key.includes('DEIN_KEY')) {
+  $('#login').hidden = false; $('#login button').disabled = true;
+  showError($('#login form'), 'Trage zuerst in config.js die Adresse und den Schlüssel deines Supabase-Projekts ein.');
+} else if (!window.supabase) {
+  $('#login').hidden = false; $('#login button').disabled = true;
+  showError($('#login form'), 'Die Supabase-Bibliothek konnte nicht geladen werden. Bitte neu laden.');
+} else {
+  db = window.supabase.createClient(cfg.url, cfg.key);
+  // setTimeout: innerhalb dieses Rückrufs dürfen keine weiteren Supabase-Aufrufe warten
+  db.auth.onAuthStateChange((_event, session) => setTimeout(() => showSession(session), 0));
+}
+</script>
+</body>
+</html>
