@@ -12,11 +12,11 @@
   --accent: #0f766e; --on-accent: #fff; --radius: 10px; --row: 12px;
   --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   --bg: #eef1f1; --panel: #fff; --text: #17211f; --muted: #5a6866; --line: #d6dddb;
-  --danger: #b3261e; --warn: #8a5300;
+  --danger: #b3261e; --warn: #8a5300; --good: #19703a;
 }
 :root[data-mode="dunkel"] {
   --bg: #111716; --panel: #1a2221; --text: #e8eeec; --muted: #9caaa7; --line: #2f3b39;
-  --danger: #ff9a90; --warn: #f0bd6a;
+  --danger: #ff9a90; --warn: #f0bd6a; --good: #7fd49a;
 }
 /* ===== Ende Design ===== */
 
@@ -42,8 +42,8 @@ label > * { font-size: 16px; color: var(--text); }
 #login form { width: min(370px, 100%); display: grid; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: calc(var(--radius) * 1.5); padding: 30px; }
 #login h1 { font-size: 25px; }
 
-#app { display: grid; grid-template-columns: 236px minmax(0, 1fr); max-width: 1120px; margin: 0 auto; min-height: 100vh; }
-aside { padding: 30px 14px 20px 20px; display: flex; flex-direction: column; gap: 22px; }
+#app { display: grid; grid-template-columns: 232px minmax(0, 1fr); max-width: 1440px; margin: 0 auto; min-height: 100vh; }
+aside { padding: 30px 14px 20px 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 aside h1 { font-size: 19px; padding-left: 12px; overflow-wrap: anywhere; }
 nav { display: grid; gap: 2px; }
 nav button { display: flex; gap: 10px; justify-content: space-between; text-align: left; border-color: transparent; background: none; padding: 8px 12px; }
@@ -94,21 +94,69 @@ input[type=color] { width: 100%; height: 43px; padding: 4px; border: 1px solid v
 .error { color: var(--danger); font-size: 15px; }
 #toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 11px 18px; border-radius: var(--radius); max-width: calc(100vw - 32px); }
 
-@media (max-width: 760px) {
+
+nav p { font-size: 13px; color: var(--muted); padding: 12px 12px 3px; }
+nav button { padding: 6px 12px; }
+.head { flex-wrap: wrap; } .head > div { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.head input { width: 230px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.tabs button { padding: 6px 13px; } .tabs button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.box { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.box h3 { margin: 0 0 12px; font-size: 16px; }
+.box ul { border: 0; border-radius: 0; margin: 0 -8px; } .box li { display: block; }
+.line { display: flex; justify-content: space-between; gap: 14px; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; padding: 9px 8px; }
+.line > span:first-child { min-width: 0; overflow-wrap: anywhere; } .line > span:last-child { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.line small { display: block; color: var(--muted); font-size: 14px; }
+.late { color: var(--danger) !important; }
+.muted { color: var(--muted); }
+.dash { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .dash .wide { grid-column: 1 / -1; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.kpis button { border: 0; border-radius: 0; text-align: left; padding: 15px 17px; display: grid; gap: 2px; align-content: start; }
+.kpis span { color: var(--muted); font-size: 14px; } .kpis strong { font-size: 23px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+table { border-collapse: collapse; width: 100%; }
+th { text-align: left; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+th, td { padding: var(--row) 14px; border-bottom: 1px solid var(--line); } tbody tr:last-child td { border-bottom: 0; } tfoot td { font-weight: 600; border-top: 2px solid var(--line); border-bottom: 0; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.click { cursor: pointer; } tr.click:hover td { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+td button.cell { border: 0; background: none; padding: 0; text-align: left; font-weight: 550; }
+.badge { display: inline-block; font-size: 14px; padding: 1px 9px; border-radius: 20px; border: 1px solid var(--line); white-space: nowrap; }
+.badge.good { color: var(--good); border-color: currentColor; } .badge.bad { color: var(--danger); border-color: currentColor; } .badge.wait { color: var(--warn); border-color: currentColor; }
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(225px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+.col { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; min-height: 200px; }
+.col.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.col h3 { margin: 2px 6px 10px; font-size: 15px; display: flex; justify-content: space-between; } .col h3 span { color: var(--muted); font-weight: 400; }
+.card { display: block; width: 100%; text-align: left; margin-bottom: 8px; padding: 10px 12px; overflow-wrap: anywhere; } .card small { display: block; color: var(--muted); font-size: 14px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.cal > * { background: var(--panel); padding: 6px; min-width: 0; } .cal .dow { color: var(--muted); font-size: 14px; }
+.day { min-height: 108px; } .day.out { background: var(--bg); } .day > button { border: 0; background: none; padding: 2px 6px; font-size: 14px; } .day.now > button:first-child { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.day .ev { display: block; width: 100%; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 3px; background: color-mix(in srgb, var(--accent) 17%, transparent); border-radius: min(var(--radius), 6px); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; } .grid2 .full { grid-column: 1 / -1; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; } .split iframe { width: 100%; height: 78vh; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; position: sticky; top: 16px; }
+.stack { display: grid; gap: 16px; }
+dialog.wide { width: min(920px, calc(100vw - 24px)); }
+.items { display: grid; gap: 8px; } .items > div { display: grid; grid-template-columns: minmax(0, 1fr) 74px 82px 104px 82px 44px; gap: 6px; } .items > .hd { font-size: 14px; color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .check input[type=checkbox], label.inline input { width: 20px; height: 20px; accent-color: var(--accent); flex: none; } label.inline { display: flex; align-items: center; gap: 9px; color: var(--text); font-size: 16px; }
+.icon { padding: 8px 12px; } fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } legend { font-size: 14px; color: var(--muted); padding: 0 0 5px; }
+progress { width: 100%; height: 10px; accent-color: var(--accent); } progress.over { accent-color: var(--danger); }
+svg text { fill: var(--muted); font-size: 12px; } .key { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; font-size: 14px; color: var(--muted); } .key i { width: 12px; height: 12px; border-radius: 3px; }
+#toast { border: 0; margin: 0; inset: auto auto 22px 50%; }
+#menu { display: none; }
+@media (max-width: 900px) {
   #app { display: block; }
-  aside { padding: 14px 16px 0; gap: 10px; }
-  aside h1 { padding: 0; }
-  nav { display: flex; overflow-x: auto; gap: 6px; padding: 3px; }
-  nav button { flex: none; border-color: var(--line); background: var(--panel); max-width: 220px; }
-  #listTitle { display: none; }
-  .foot { position: absolute; top: 7px; right: 8px; margin: 0; background: var(--bg); }
-  main { padding: 18px 16px 70px; }
-  .head h2 { font-size: 23px; } .head input { max-width: 150px; }
+  aside { position: static; height: auto; padding: 14px 16px 0; display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  aside h1 { padding: 0; } #menu { display: block; } #nav { display: none; grid-column: 1 / -1; } aside.open #nav { display: grid; }
+  main { padding: 18px 16px 70px; } .head h2 { font-size: 23px; }
+  .dash, .split, .grid2.page { grid-template-columns: minmax(0, 1fr); } .split iframe { position: static; height: 60vh; }
+  .day { min-height: 74px; }
+}
+@media (max-width: 620px) {
+  .items > .hd { display: none; } .items > div { grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--line); padding-bottom: 10px; } .items > div > :first-child { grid-column: 1 / -1; }
+  #quick { flex-wrap: wrap; } #quick input { flex-basis: 100%; } dialog { padding: 18px; }
 }
 </style>
 </head>
 <body>
-
 <div id="login" hidden>
   <form>
     <h1>Aufgabenplaner</h1>
@@ -118,89 +166,126 @@ input[type=color] { width: 100%; height: 43px; padding: 4px; border: 1px solid v
     <button class="main">Anmelden</button>
   </form>
 </div>
-
 <div id="app" hidden>
-  <aside>
-    <h1 id="appName">Aufgabenplaner</h1>
-    <nav id="views" aria-label="Ansichten"></nav>
-    <div id="listBox"><p id="listTitle">Listen</p><nav id="lists" aria-label="Listen"></nav></div>
-    <div class="foot"><button class="plain" id="openDesign">Design</button><button class="plain" id="logout">Abmelden</button></div>
-  </aside>
-  <main>
-    <div class="head"><h2 id="viewTitle"></h2><input id="search" type="search" placeholder="Suchen" aria-label="Aufgaben durchsuchen"></div>
-    <p id="mailError" role="alert" hidden></p>
-    <form id="quick">
-      <input id="quickTitle" maxlength="200" placeholder="Neue Aufgabe" aria-label="Titel der neuen Aufgabe" autocomplete="off">
-      <button type="button" id="quickMore">Mit Termin</button>
-      <button class="main">Anlegen</button>
-    </form>
-    <div id="content"></div>
-  </main>
+  <aside><h1 id="appName"></h1><button id="menu" aria-controls="nav" aria-expanded="false">Menü</button><nav id="nav" aria-label="Hauptmenü"></nav></aside>
+  <main><p id="mailError" role="alert" hidden></p><div id="page"></div></main>
 </div>
-
-<dialog id="editor" aria-labelledby="editorTitle">
-  <form>
-    <h2 id="editorTitle"></h2>
-    <label>Titel <input name="title" maxlength="200" required autocomplete="off"></label>
-    <label>Notiz <textarea name="notes" maxlength="5000"></textarea></label>
-    <div class="two">
-      <label>Fällig am <input name="due_date" type="date"></label>
-      <label>Uhrzeit <input name="due_time" type="time"></label>
-      <label>Erinnerung per Mail <select name="remind_minutes">
-        <option value="">Keine</option><option value="0">Zum Termin</option><option value="15">15 Minuten vorher</option>
-        <option value="60">1 Stunde vorher</option><option value="1440">1 Tag vorher</option><option value="10080">1 Woche vorher</option></select></label>
-      <label>Wiederholung <select name="repeat">
-        <option value="">Keine</option><option value="täglich">Täglich</option><option value="wöchentlich">Wöchentlich</option><option value="monatlich">Monatlich</option></select></label>
-      <label>Liste <input name="list" list="listNames" maxlength="60" placeholder="z. B. Arbeit" autocomplete="off"></label>
-      <label>Priorität <select name="priority"><option value="hoch">Hoch</option><option value="normal">Normal</option><option value="niedrig">Niedrig</option></select></label>
-    </div>
-    <datalist id="listNames"></datalist>
-    <p class="error" role="alert" hidden></p>
-    <div class="actions">
-      <button type="button" class="danger" id="remove">Löschen</button>
-      <button type="button" data-close>Abbrechen</button>
-      <button class="main">Speichern</button>
-    </div>
-  </form>
-</dialog>
-
-<dialog id="design" aria-labelledby="designTitle">
-  <form>
-    <h2 id="designTitle">Design</h2>
-    <label>Name der App <input name="name" maxlength="40"></label>
-    <div class="two">
-      <label>Farbe <input name="accent" type="color"></label>
-      <label>Hell oder dunkel <select name="mode"><option value="auto">Wie das Gerät</option><option value="hell">Hell</option><option value="dunkel">Dunkel</option></select></label>
-      <label>Ecken <select name="radius"><option value="2">Eckig</option><option value="10">Leicht rund</option><option value="18">Rund</option></select></label>
-      <label>Zeilenabstand <select name="row"><option value="7">Kompakt</option><option value="12">Normal</option><option value="18">Luftig</option></select></label>
-    </div>
-    <p class="error" role="alert" hidden></p>
-    <div class="actions"><button type="button" data-close>Abbrechen</button><button class="main">Speichern</button></div>
-  </form>
-</dialog>
-<div id="toast" role="status" hidden></div>
+<div id="toast" role="status" popover="manual"></div>
+<datalist id="lists"></datalist><datalist id="cats"></datalist>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script>
 'use strict';
+/* ==================== Hilfen ==================== */
 const $ = s => document.querySelector(s);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let db, tasks = [], view = 'heute', listFilter = null, editing = null, toastTimer;
-
-/* ---------- Datum ---------- */
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e[k] = v;
+    else if (k in e && k !== 'list' && k !== 'form') e[k] = v;
+    else e.setAttribute(k, v);
+  }
+  e.append(...kids.flat(9).filter(k => k != null && k !== false && k !== ''));
+  return e;
+}
+const btn = (text, onclick, cls) => h('button', { type: 'button', class: cls, onclick }, text);
+let db, toastTimer;
+function toast(text) {
+  const t = $('#toast'); t.textContent = text;
+  try { t.hidePopover(); } catch {} try { t.showPopover(); } catch {}
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { try { t.hidePopover(); } catch {} }, 5000);
+}
+function message(error) {
+  const m = error?.message || String(error);
+  if (error?.code === 'PGRST205' || error?.code === '42P01' || error?.code === '42703' || /schema cache/i.test(m)) return 'Die Datenbank ist noch nicht erweitert. Bitte erweiterung.sql in Supabase ausführen und neu laden.';
+  if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Keine Verbindung zur Datenbank. Prüfe das Internet und ob das Supabase-Projekt pausiert ist.';
+  if (/Invalid login/i.test(m)) return 'E-Mail oder Passwort stimmt nicht.';
+  if (/row-level security/i.test(m)) return 'Dieses Konto hat keinen Zugriff. Login-Mail und Mail in der Datenbank müssen gleich sein.';
+  if (/foreign key/i.test(m)) return 'Das wird noch von anderen Einträgen verwendet, zum Beispiel von Belegen, und kann nicht gelöscht werden.';
+  if (/budgets_category/i.test(m)) return 'Für diese Kategorie gibt es schon ein Budget.';
+  if (/documents_number/i.test(m)) return 'Diese Belegnummer ist schon vergeben. Bitte die nächste Nummer in den Einstellungen erhöhen.';
+  return m;
+}
+async function ask(p) { const { data, error } = await p; if (error) throw error; return data; }
+async function run(fn, ok) { try { await fn(); await load(); if (ok) toast(ok); return true; } catch (e) { toast(message(e)); return false; } }
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const plusDays = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };
-const isLate = t => t.due_date && !t.done_at &&
-  (t.due_date < plusDays(0) || (t.due_date === plusDays(0) && t.due_time && new Date(`${t.due_date}T${t.due_time}`) < new Date()));
-function dateText(t) {
-  const names = { [plusDays(-1)]: 'Gestern', [plusDays(0)]: 'Heute', [plusDays(1)]: 'Morgen' };
-  const day = names[t.due_date] || new Date(t.due_date + 'T12:00').toLocaleDateString('de-DE',
-    { weekday: 'short', day: 'numeric', month: 'short', ...(t.due_date.slice(0, 4) !== plusDays(0).slice(0, 4) && { year: 'numeric' }) });
-  return day + (t.due_time ? `, ${t.due_time.slice(0, 5)} Uhr` : '');
+const plusDays = (n, from) => { const d = from ? new Date(from + 'T12:00') : new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return iso(d); };
+const today = () => plusDays(0);
+const de = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '';
+const eur = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(Number(n) || 0);
+const eur0 = n => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(Number(n) || 0);
+const numDe = n => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 }).format(Number(n) || 0);
+const round2 = n => Math.sign(n) * Math.round((Math.abs(n) + 1e-9) * 100) / 100;
+const sum = (a, f) => a.reduce((s, x) => s + Number(f(x) || 0), 0);
+const byId = (t, id) => D[t].find(x => x.id === id);
+const custName = id => byId('customers', id)?.name || '';
+const monthName = ym => new Date(ym + '-15T12:00').toLocaleDateString('de-DE', { month: 'short', year: '2-digit' });
+const addMonths = (ym, n) => { const d = new Date(ym + '-15T12:00'); d.setMonth(d.getMonth() + n); return iso(d).slice(0, 7); };
+
+/* Knopf, der beim ersten Klick nachfragt */
+function sure(text, question, fn, cls = 'danger') {
+  const b = btn(text, async () => {
+    if (b.textContent !== question) { b.textContent = question; return; }
+    b.disabled = true; try { await fn(); } finally { b.disabled = false; b.textContent = text; }
+  }, cls);
+  return b;
+}
+function dialog(title, content, wide) {
+  const d = h('dialog', { class: wide ? 'wide' : '', 'aria-label': title }, content);
+  d.onclose = () => d.remove(); document.body.append(d); d.showModal(); return d;
 }
 
-/* ---------- Design ---------- */
+/* Formular aus einer Feldliste bauen */
+function field(f, value) {
+  const v = value ?? '';
+  if (f.type === 'custom') { const c = f.make(value); return { node: h('fieldset', { class: 'full' }, h('legend', {}, f.label), c.node), get: c.get }; }
+  let i;
+  if (f.type === 'select') i = h('select', { name: f.k }, f.options.map(([val, text]) => h('option', { value: val, selected: String(val) === String(v) }, text)));
+  else if (f.type === 'textarea') i = h('textarea', { name: f.k, rows: f.rows || 3 }, String(v));
+  else if (f.type === 'checkbox') { i = h('input', { type: 'checkbox', name: f.k, checked: !!value }); return { input: i, node: h('label', { class: 'inline ' + (f.full ? 'full' : '') }, i, f.label), get: () => i.checked }; }
+  else i = h('input', { name: f.k, type: f.type || 'text', value: f.type === 'time' ? String(v).slice(0, 5) : v, required: f.required, step: f.type === 'number' ? f.step || 'any' : null, min: f.min, placeholder: f.placeholder, list: f.list, autocomplete: 'off', maxLength: f.max || (f.type ? undefined : 200) });
+  return { input: i, node: h('label', { class: f.full ? 'full' : '' }, f.label, i, f.hint && h('small', { class: 'muted' }, f.hint)),
+    get: () => f.type === 'number' ? (i.value === '' ? (f.empty ?? 0) : Number(i.value)) : f.type === 'date' || f.type === 'time' || f.nullable ? i.value || null : i.value.trim() };
+}
+function editForm({ title, fields, value = {}, save, remove, extra, wide, saveText = 'Speichern' }) {
+  const fs = Object.fromEntries(fields.map(f => [f.k, field(f, value[f.k])]));
+  const err = h('p', { class: 'error full', role: 'alert', hidden: true });
+  const data = () => Object.fromEntries(fields.map(f => [f.k, fs[f.k].get()]));
+  const attempt = async (b, fn) => { b.disabled = true; err.hidden = true; try { await fn(); } catch (e) { err.textContent = message(e); err.hidden = false; } finally { b.disabled = false; } };
+  const ok = h('button', { class: 'main' }, saveText);
+  const form = h('form', { onsubmit: e => { e.preventDefault(); attempt(ok, async () => { await save(data()); d.close(); await load(); }); } },
+    h('h2', {}, title), h('div', { class: 'grid2' }, fields.map(f => fs[f.k].node)), extra && extra(fs, () => d), err,
+    h('div', { class: 'actions' }, remove && sure('Löschen', 'Wirklich löschen?', () => attempt(ok, async () => { await remove(); d.close(); await load(); toast('Gelöscht.'); })),
+      btn('Abbrechen', () => d.close()), ok));
+  const d = dialog(title, form, wide);
+  return { d, fs, data };
+}
+const store = (table, id) => async data => { await ask(id ? db.from(table).update(data).eq('id', id) : db.from(table).insert(data)); toast('Gespeichert.'); };
+const drop = (table, id) => id && (() => ask(db.from(table).delete().eq('id', id)));
+
+/* Tabelle; cols: [Titel, Zelle(x), 'num'?] */
+function table(cols, rows, onClick, foot, empty = 'Noch keine Einträge.') {
+  if (!rows.length) return h('p', { class: 'empty' }, empty);
+  return h('div', { class: 'scroll' }, h('table', {},
+    h('thead', {}, h('tr', {}, cols.map(c => h('th', { class: c[2] }, c[0])))),
+    h('tbody', {}, rows.map(x => h('tr', { class: onClick ? 'click' : '', onclick: onClick && (() => onClick(x)) }, cols.map((c, i) =>
+      h('td', { class: c[2] }, i === 0 && onClick ? h('button', { type: 'button', class: 'cell' }, c[1](x) || '(leer)') : c[1](x)))))),
+    foot && h('tfoot', {}, h('tr', {}, foot.map((f, i) => h('td', { class: cols[i][2] }, f))))));
+}
+const badge = (text, cls) => h('span', { class: 'badge ' + (cls || '') }, text);
+const lines = (items, empty) => items.length ? h('ul', {}, items.map(([a, sub, b, fn, cls]) => h('li', {}, h(fn ? 'button' : 'div', { class: 'line', onclick: fn, type: fn ? 'button' : null }, h('span', {}, a, sub && h('small', {}, sub)), h('span', { class: cls }, b))))) : h('p', { class: 'muted' }, empty);
+const head = (title, ...right) => h('div', { class: 'head' }, h('h2', {}, title), h('div', {}, right));
+const tabs = (opts, cur, set) => h('div', { class: 'tabs' }, opts.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': k === cur, onclick: () => set(k) }, l)));
+function download(name, content, type) { const a = h('a', { href: URL.createObjectURL(new Blob([content], { type })), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+function csv(name, rows) {
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s) && !/^-?[\d.,]+$/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  download(name, '\ufeff' + rows.map(r => r.map(cell).join(';')).join('\r\n'), 'text/csv');
+}
+
+/* ==================== Design ==================== */
 const DEFAULTS = { name: 'Aufgabenplaner', accent: '#0f766e', mode: 'auto', radius: '10', row: '12' };
 let design = { ...DEFAULTS };
 try { design = { ...DEFAULTS, ...JSON.parse(localStorage.getItem('design') || '{}') }; } catch {}
@@ -210,210 +295,538 @@ function applyDesign(d) {
   const [R, G, B] = [1, 3, 5].map(i => parseInt(d.accent.slice(i, i + 2), 16) / 255).map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
   r.style.setProperty('--accent', d.accent);
   r.style.setProperty('--on-accent', .2126 * R + .7152 * G + .0722 * B > .18 ? '#000' : '#fff');
-  r.style.setProperty('--radius', d.radius + 'px');
-  r.style.setProperty('--row', d.row + 'px');
+  r.style.setProperty('--radius', d.radius + 'px'); r.style.setProperty('--row', d.row + 'px');
   r.dataset.mode = d.mode === 'auto' ? (darkQuery.matches ? 'dunkel' : 'hell') : d.mode;
   $('#appName').textContent = $('#login h1').textContent = document.title = d.name || DEFAULTS.name;
 }
-darkQuery.addEventListener('change', () => applyDesign(design));
-applyDesign(design);
-
-/* ---------- Hilfen ---------- */
-function toast(text) {
-  $('#toast').textContent = text; $('#toast').hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 4500);
-}
-function message(error) {
-  if (/Failed to fetch|NetworkError|Load failed/i.test(error.message)) return 'Keine Verbindung zur Datenbank. Prüfe das Internet und ob das Supabase-Projekt pausiert ist.';
-  if (/Invalid login/i.test(error.message)) return 'E-Mail oder Passwort stimmt nicht.';
-  if (/row-level security/i.test(error.message)) return 'Dieses Konto hat keinen Zugriff. Login-Mail und Mail in der Datenbank müssen gleich sein.';
-  return error.message;
-}
-function showError(form, text) { const p = form.querySelector('.error'); p.textContent = text || ''; p.hidden = !text; }
-async function ask(promise) { const { data, error } = await promise; if (error) throw error; return data; }
-async function busy(form, fn) {
-  const b = form.querySelector('button.main'); b.disabled = true;
-  if (form.querySelector('.error')) showError(form);
-  try { await fn(); } catch (e) { form.querySelector('.error') ? showError(form, message(e)) : toast(message(e)); }
-  finally { b.disabled = false; }
-}
-
-/* ---------- Daten ---------- */
-async function load() {
-  tasks = await ask(db.from('tasks').select('*').order('created_at', { ascending: false }));
-  render();
-  const [last] = await ask(db.from('mails').select('status,error').in('status', ['gesendet', 'fehler']).order('id', { ascending: false }).limit(1));
-  $('#mailError').hidden = last?.status !== 'fehler';
-  if (last?.status === 'fehler') $('#mailError').textContent = 'Die letzte Mail konnte nicht gesendet werden: ' + last.error;
-}
-async function toggle(task, box) {
-  box.disabled = true;
-  try {
-    if (task.done_at) await ask(db.from('tasks').update({ done_at: null }).eq('id', task.id));
-    else {
-      const next = await ask(db.rpc('complete_task', { task_id: task.id }));
-      toast(next.done_at ? 'Erledigt.' : 'Erledigt. Nächster Termin: ' + dateText(next));
-    }
-    await load();
-  } catch (e) { box.disabled = false; box.checked = !!task.done_at; toast(message(e)); }
-}
-
-/* ---------- Anzeige ---------- */
-const VIEWS = {
-  heute: ['Heute', t => !t.done_at && t.due_date && t.due_date <= plusDays(0)],
-  woche: ['Nächste 7 Tage', t => !t.done_at && t.due_date && t.due_date <= plusDays(7)],
-  alle: ['Alle offenen', t => !t.done_at],
-  erledigt: ['Erledigt', t => !!t.done_at]
-};
-function navButton(label, count, active, onClick) {
-  const b = el('button'); b.append(el('span', '', label), el('span', '', count || ''));
-  b.setAttribute('aria-current', active); b.onclick = onClick; return b;
-}
-function render() {
-  const names = [...new Set(tasks.map(t => t.list).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
-  if (listFilter && !names.includes(listFilter)) listFilter = null;
-  $('#views').replaceChildren(...Object.entries(VIEWS).map(([k, [label, test]]) =>
-    navButton(label, k === 'erledigt' ? '' : tasks.filter(test).length, !listFilter && view === k, () => { view = k; listFilter = null; render(); })));
-  $('#listBox').hidden = !names.length;
-  $('#lists').replaceChildren(...names.map(n =>
-    navButton(n, tasks.filter(t => t.list === n && !t.done_at).length, listFilter === n, () => { listFilter = n; render(); })));
-  $('#listNames').replaceChildren(...names.map(n => { const o = el('option'); o.value = n; return o; }));
-
-  const query = $('#search').value.trim().toLowerCase();
-  $('#viewTitle').textContent = query ? 'Suche' : listFilter || VIEWS[view][0];
-  const test = query ? t => `${t.title} ${t.notes} ${t.list}`.toLowerCase().includes(query)
-    : listFilter ? t => t.list === listFilter && !t.done_at : VIEWS[view][1];
-  const rank = { hoch: 0, normal: 1, niedrig: 2 };
-  const found = tasks.filter(test).sort((a, b) =>
-    (a.due_date || '9').localeCompare(b.due_date || '9') || (a.due_time || '99').localeCompare(b.due_time || '99') || rank[a.priority] - rank[b.priority]);
-
-  const today = plusDays(0), tomorrow = plusDays(1);
-  const groups = [
-    ['Überfällig', t => !t.done_at && t.due_date && t.due_date < today, 'late'],
-    ['Heute', t => !t.done_at && t.due_date === today],
-    ['Morgen', t => !t.done_at && t.due_date === tomorrow],
-    ['Später', t => !t.done_at && t.due_date > tomorrow],
-    ['Ohne Datum', t => !t.done_at && !t.due_date],
-    ['Erledigt', t => t.done_at]
-  ];
-  const out = [];
-  for (const [label, inGroup, cls] of groups) {
-    const items = found.filter(inGroup);
-    if (!items.length) continue;
-    if (label === 'Erledigt') items.sort((a, b) => b.done_at.localeCompare(a.done_at));
-    const s = el('section'), ul = el('ul');
-    s.append(el('h3', cls, label), ul); ul.append(...items.map(row)); out.push(s);
-  }
-  if (!out.length) out.push(el('p', 'empty', query ? 'Keine Aufgabe gefunden.' : view === 'heute' && !listFilter ? 'Heute steht nichts an.' : 'Hier sind keine Aufgaben.'));
-  $('#content').replaceChildren(...out);
-}
-function row(t) {
-  const li = el('li', t.done_at ? 'done' : ''), lab = el('label', 'tick'), box = el('input'), b = el('button', 'item'), info = el('small');
-  box.type = 'checkbox'; box.checked = !!t.done_at; box.setAttribute('aria-label', `${t.title} erledigt`);
-  box.onchange = () => toggle(t, box);
-  lab.append(box);
-  b.append(el('strong', '', t.title));
-  if (t.due_date) info.append(el('span', isLate(t) ? 'late' : '', dateText(t)));
-  if (t.priority !== 'normal') info.append(el('span', t.priority === 'hoch' ? 'high' : '', t.priority === 'hoch' ? 'Wichtig' : 'Niedrige Priorität'));
-  if (t.list && t.list !== listFilter) info.append(el('span', '', t.list));
-  if (t.repeat) info.append(el('span', '', t.repeat));
-  if (t.remind_at && !t.reminded_at && !t.done_at) info.append(el('span', '', 'Erinnerung aktiv'));
-  if (t.notes) info.append(el('span', '', 'Notiz'));
-  if (info.childNodes.length) b.append(info);
-  b.onclick = () => openEditor(t);
-  li.append(lab, b); return li;
-}
-
-/* ---------- Bearbeiten ---------- */
-const editor = $('#editor'), form = $('#editor form'), F = form.elements;
-function openEditor(task, title = '') {
-  editing = task;
-  $('#editorTitle').textContent = task ? 'Aufgabe bearbeiten' : 'Neue Aufgabe';
-  const t = task || { title, notes: '', list: listFilter || '', priority: 'normal', due_date: plusDays(0), due_time: '', remind_minutes: '', repeat: '' };
-  for (const k of ['title', 'notes', 'list', 'priority', 'due_date', 'due_time', 'remind_minutes', 'repeat']) F[k].value = t[k] ?? '';
-  F.due_time.value = (t.due_time || '').slice(0, 5);
-  $('#remove').hidden = !task; $('#remove').textContent = 'Löschen';
-  showError(form); syncDate(); editor.showModal(); F.title.focus();
-}
-function syncDate() { for (const k of ['due_time', 'remind_minutes', 'repeat']) F[k].disabled = !F.due_date.value; }
-F.due_date.oninput = syncDate;
-form.onsubmit = e => {
-  e.preventDefault();
-  busy(form, async () => {
-    const on = !!F.due_date.value;
-    const data = { title: F.title.value.trim(), notes: F.notes.value.trim(), list: F.list.value.trim(), priority: F.priority.value,
-      due_date: F.due_date.value || null, due_time: on && F.due_time.value || null,
-      remind_minutes: on && F.remind_minutes.value !== '' ? Number(F.remind_minutes.value) : null, repeat: on && F.repeat.value || null };
-    if (!data.title) throw new Error('Bitte einen Titel eingeben.');
-    const saved = await ask(editing ? db.from('tasks').update(data).eq('id', editing.id).select().single() : db.from('tasks').insert(data).select().single());
-    const missed = saved.remind_at && new Date(saved.remind_at) <= new Date();
-    toast(missed ? 'Gespeichert. Der Erinnerungszeitpunkt ist schon vorbei.' : editing ? 'Gespeichert.' : 'Angelegt. Die Mail ist unterwegs.');
-    if (!editing) $('#quickTitle').value = '';
-    editor.close(); await load();
-  });
-};
-$('#remove').onclick = async e => {
-  if (e.target.textContent === 'Löschen') { e.target.textContent = 'Wirklich löschen?'; return; }
-  try { await ask(db.from('tasks').delete().eq('id', editing.id)); editor.close(); toast('Gelöscht.'); await load(); }
-  catch (err) { showError(form, message(err)); }
-};
-$('#quickMore').onclick = () => openEditor(null, $('#quickTitle').value.trim());
-$('#quick').onsubmit = e => {
-  e.preventDefault();
-  const title = $('#quickTitle').value.trim();
-  if (!title) return openEditor(null);
-  busy(e.target, async () => {
-    await ask(db.from('tasks').insert({ title, list: listFilter || '', due_date: view === 'heute' && !listFilter ? plusDays(0) : null }));
-    $('#quickTitle').value = ''; toast('Angelegt. Die Mail ist unterwegs.');
-    if (!listFilter && (view === 'erledigt' || view === 'woche')) view = 'alle';
-    await load();
-  });
-};
-$('#search').oninput = render;
-
-/* ---------- Design-Dialog (Vorschau sofort, gespeichert im Konto) ---------- */
-const dForm = $('#design form'), readDesign = () => Object.fromEntries(new FormData(dForm));
-$('#openDesign').onclick = () => { for (const k in DEFAULTS) dForm.elements[k].value = design[k]; showError(dForm); $('#design').showModal(); };
-dForm.oninput = () => applyDesign(readDesign());
-$('#design').onclose = () => applyDesign(design);
-dForm.onsubmit = e => {
-  e.preventDefault();
-  busy(dForm, async () => {
-    const d = readDesign();
-    await ask(db.auth.updateUser({ data: { design: d } }));
-    useDesign(d); $('#design').close();
-  });
-};
 function useDesign(d) { design = { ...DEFAULTS, ...d }; try { localStorage.setItem('design', JSON.stringify(design)); } catch {} applyDesign(design); }
-document.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
-
-/* ---------- Anmeldung ---------- */
-let shownFor;
-function showSession(session) {
-  const id = session?.user.id || null;
-  if (id === shownFor) return;
-  shownFor = id;
-  $('#login').hidden = !!id; $('#app').hidden = !id;
-  if (!id) { tasks = []; $('#content').replaceChildren(); return; }
-  if (session.user.user_metadata?.design) useDesign(session.user.user_metadata.design);
-  load().catch(e => toast(message(e)));
+darkQuery.addEventListener('change', () => applyDesign(design)); applyDesign(design);
+function openDesign() {
+  const e = editForm({ title: 'Design', value: design, fields: [
+    { k: 'name', label: 'Name der App', full: true, max: 40 }, { k: 'accent', label: 'Farbe', type: 'color' },
+    { k: 'mode', label: 'Hell oder dunkel', type: 'select', options: [['auto', 'Wie das Gerät'], ['hell', 'Hell'], ['dunkel', 'Dunkel']] },
+    { k: 'radius', label: 'Ecken', type: 'select', options: [['2', 'Eckig'], ['10', 'Leicht rund'], ['18', 'Rund']] },
+    { k: 'row', label: 'Zeilenabstand', type: 'select', options: [['7', 'Kompakt'], ['12', 'Normal'], ['18', 'Luftig']] }],
+    save: async d => { await ask(db.auth.updateUser({ data: { design: d } })); useDesign(d); } });
+  e.d.oninput = () => applyDesign(e.data()); e.d.addEventListener('close', () => applyDesign(design));
 }
-$('#login form').onsubmit = e => {
-  e.preventDefault();
-  const f = e.target;
-  busy(f, async () => { await ask(db.auth.signInWithPassword({ email: f.elements.email.value.trim(), password: f.elements.password.value })); f.reset(); });
+
+/* ==================== Daten ==================== */
+const TABLES = ['tasks', 'customers', 'deals', 'contracts', 'documents', 'transactions', 'budgets', 'activities'];
+let D = Object.fromEntries([...TABLES, 'mails'].map(t => [t, []])), S = { company: {}, template: {} }, loaded = false;
+async function all(t, cols = '*', order = 'id') { // Supabase liefert höchstens 1000 Zeilen pro Abfrage
+  const out = [];
+  for (let i = 0; ; i += 1000) { const part = await ask(db.from(t).select(cols).order(order).range(i, i + 999)); out.push(...part); if (part.length < 1000) return out; }
+}
+async function load() {
+  const [settings, mails, ...rest] = await Promise.all([ask(db.from('app_settings').select('*').single()),
+    all('mails', 'id,subject,status,error,recipient,document_id,created_at'), ...TABLES.map(t => all(t))]);
+  S = settings; D = { mails }; TABLES.forEach((t, i) => { D[t] = rest[i]; });
+  D.tasks.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  D.customers.sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  D.documents.sort((a, b) => b.doc_date.localeCompare(a.doc_date) || (b.number || 'Z').localeCompare(a.number || 'Z'));
+  D.transactions.sort((a, b) => b.tx_date.localeCompare(a.tx_date));
+  D.activities.sort((a, b) => b.created_at.localeCompare(a.created_at));
+  loaded = true; render();
+}
+
+/* ==================== Aufgaben ==================== */
+const STATUS = [['offen', 'Offen'], ['arbeit', 'In Arbeit'], ['wartet', 'Wartet']];
+const isLate = t => t.due_date && !t.done_at && (t.due_date < today() || (t.due_date === today() && t.due_time && new Date(`${t.due_date}T${t.due_time}`) < new Date()));
+function dateText(t) {
+  const names = { [plusDays(-1)]: 'Gestern', [today()]: 'Heute', [plusDays(1)]: 'Morgen' };
+  return (names[t.due_date] || new Date(t.due_date + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', ...(t.due_date.slice(0, 4) !== today().slice(0, 4) && { year: 'numeric' }) })) + (t.due_time ? `, ${t.due_time.slice(0, 5)} Uhr` : '');
+}
+const rank = { hoch: 0, normal: 1, niedrig: 2 };
+const taskSort = (a, b) => (a.due_date || '9').localeCompare(b.due_date || '9') || (a.due_time || '99').localeCompare(b.due_time || '99') || rank[a.priority] - rank[b.priority];
+const openTasks = () => D.tasks.filter(t => !t.done_at);
+const blocker = t => t.blocked_by && D.tasks.find(b => b.id === t.blocked_by && !b.done_at);
+async function toggle(t, box) {
+  if (box) box.disabled = true;
+  let text = 'Wieder offen.';
+  const ok = await run(async () => {
+    if (t.done_at) await ask(db.from('tasks').update({ done_at: null }).eq('id', t.id));
+    else { const n = await ask(db.rpc('complete_task', { task_id: t.id })); text = n.done_at ? 'Erledigt.' : 'Erledigt. Nächster Termin: ' + dateText(n); }
+  });
+  if (ok) toast(text); else if (box) { box.disabled = false; box.checked = !!t.done_at; }
+}
+function taskInfo(t) {
+  const c = t.checklist, subs = D.tasks.filter(x => x.parent_id === t.id), b = blocker(t);
+  return [t.due_date && [dateText(t), isLate(t) && 'late'], t.priority === 'hoch' && ['Wichtig', 'high'], t.priority === 'niedrig' && ['Niedrige Priorität'],
+    !t.done_at && t.status !== 'offen' && [STATUS.find(s => s[0] === t.status)[1]], b && ['Wartet auf: ' + b.title, 'high'],
+    t.parent_id && ['Teil von: ' + (byId('tasks', t.parent_id)?.title || '')], t.list && [t.list], t.customer_id && [custName(t.customer_id)], t.assignee && [t.assignee],
+    c.length && [`Checkliste ${c.filter(x => x.done).length}/${c.length}`], subs.length && [`Unteraufgaben ${subs.filter(x => x.done_at).length}/${subs.length}`],
+    t.repeat && [t.repeat], t.remind_at && !t.reminded_at && !t.done_at && ['Erinnerung aktiv'], t.notes && ['Notiz']].filter(Boolean).map(([x, cls]) => h('span', { class: cls }, x));
+}
+function taskRow(t) {
+  const box = h('input', { type: 'checkbox', checked: !!t.done_at, 'aria-label': t.title + ' erledigt' }); box.onchange = () => toggle(t, box);
+  const info = taskInfo(t);
+  return h('li', { class: t.done_at ? 'done' : '' }, h('label', { class: 'tick' }, box), h('button', { class: 'item', type: 'button', onclick: () => editTask(t) }, h('strong', {}, t.title), info.length && h('small', {}, info)));
+}
+function checklistField(value) {
+  const box = h('div'), add = (x = { text: '', done: false }) => {
+    const c = h('input', { type: 'checkbox', checked: x.done, 'aria-label': 'Punkt erledigt' }), i = h('input', { value: x.text, 'aria-label': 'Punkt der Checkliste', maxLength: 200 });
+    const r = h('div', { class: 'check' }, c, i, btn('×', () => r.remove(), 'icon')); r.lastChild.setAttribute('aria-label', 'Punkt entfernen');
+    r.get = () => ({ text: i.value.trim(), done: c.checked }); i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); add(); } }; box.append(r); return i;
+  };
+  (value || []).forEach(add);
+  return { node: h('div', {}, box, btn('Punkt hinzufügen', () => add().focus())), get: () => [...box.children].map(r => r.get()).filter(x => x.text) };
+}
+const custOptions = (none = 'Kein Kunde') => [['', none], ...D.customers.map(c => [c.id, c.name])];
+function editTask(t, preset = {}) {
+  const v = t || { status: 'offen', priority: 'normal', due_date: today(), ...preset }, id = t?.id;
+  const e = editForm({ title: t ? 'Aufgabe bearbeiten' : 'Neue Aufgabe', value: v, fields: [
+    { k: 'title', label: 'Titel', full: true, required: true }, { k: 'notes', label: 'Notiz', type: 'textarea', full: true },
+    { k: 'due_date', label: 'Fällig am', type: 'date' }, { k: 'due_time', label: 'Uhrzeit', type: 'time' },
+    { k: 'remind_minutes', label: 'Erinnerung per Mail', type: 'select', nullable: true, options: [['', 'Keine'], ['0', 'Zum Termin'], ['15', '15 Minuten vorher'], ['60', '1 Stunde vorher'], ['1440', '1 Tag vorher'], ['10080', '1 Woche vorher']] },
+    { k: 'repeat', label: 'Wiederholung', type: 'select', nullable: true, options: [['', 'Keine'], ['täglich', 'Täglich'], ['wöchentlich', 'Wöchentlich'], ['monatlich', 'Monatlich']] },
+    { k: 'status', label: 'Status', type: 'select', options: STATUS }, { k: 'priority', label: 'Priorität', type: 'select', options: [['hoch', 'Hoch'], ['normal', 'Normal'], ['niedrig', 'Niedrig']] },
+    { k: 'list', label: 'Liste', list: 'lists', max: 60, placeholder: 'z. B. Arbeit' }, { k: 'assignee', label: 'Verantwortlich', max: 80 },
+    { k: 'customer_id', label: 'Kunde', type: 'select', nullable: true, options: custOptions() },
+    { k: 'blocked_by', label: 'Wartet auf Aufgabe', type: 'select', nullable: true, options: [['', 'Keine'], ...D.tasks.filter(x => x.id !== id && x.blocked_by !== id && (!x.done_at || x.id === v.blocked_by)).map(x => [x.id, x.title])] },
+    { k: 'checklist', label: 'Checkliste', type: 'custom', make: checklistField }],
+    extra: () => t && !t.parent_id && h('fieldset', {}, h('legend', {}, 'Unteraufgaben'), D.tasks.filter(x => x.parent_id === id).map(x => h('p', {}, (x.done_at ? '✓ ' : '○ ') + x.title)),
+      btn('Unteraufgabe anlegen', () => { e.d.close(); editTask(null, { parent_id: id, list: t.list, customer_id: t.customer_id, due_date: t.due_date }); })),
+    save: async d => {
+      if (d.due_date == null) d.due_time = d.remind_minutes = d.repeat = null;
+      if (d.remind_minutes != null) d.remind_minutes = Number(d.remind_minutes);
+      if (!t && preset.parent_id) d.parent_id = preset.parent_id;
+      const s = await ask(t ? db.from('tasks').update(d).eq('id', id).select().single() : db.from('tasks').insert(d).select().single());
+      toast(s.remind_at && new Date(s.remind_at) <= new Date() && (!t || s.remind_at !== t.remind_at) ? 'Gespeichert. Der Erinnerungszeitpunkt ist schon vorbei.' : t ? 'Gespeichert.' : 'Angelegt. Die Mail ist unterwegs.');
+    }, remove: drop('tasks', id) });
+  const sync = () => { for (const k of ['due_time', 'remind_minutes', 'repeat']) e.fs[k].input.disabled = !e.fs.due_date.input.value; };
+  e.fs.due_date.input.oninput = sync; sync();
+}
+let taskQuery = '', taskList = '';
+function pageTasks(view = 'heute') {
+  const T = today(), wk = plusDays(7), lists = [...new Set(D.tasks.map(t => t.list).filter(Boolean))].sort();
+  if (!lists.includes(taskList)) taskList = '';
+  const V = { heute: ['Heute', t => !t.done_at && t.due_date && t.due_date <= T], woche: ['Nächste 7 Tage', t => !t.done_at && t.due_date && t.due_date <= wk], alle: ['Alle offenen', t => !t.done_at], erledigt: ['Erledigt', t => t.done_at] };
+  const input = h('input', { maxLength: 200, placeholder: 'Neue Aufgabe', 'aria-label': 'Titel der neuen Aufgabe', autocomplete: 'off' });
+  const out = h('div');
+  const draw = () => {
+    const q = taskQuery.toLowerCase(), test = q ? t => `${t.title} ${t.notes} ${t.list} ${custName(t.customer_id)}`.toLowerCase().includes(q) : V[view][1];
+    const found = D.tasks.filter(t => test(t) && (!taskList || t.list === taskList)).sort(taskSort);
+    const groups = [['Überfällig', t => !t.done_at && t.due_date && t.due_date < T, 'late'], ['Heute', t => !t.done_at && t.due_date === T], ['Morgen', t => !t.done_at && t.due_date === plusDays(1)],
+      ['Später', t => !t.done_at && t.due_date > plusDays(1)], ['Ohne Datum', t => !t.done_at && !t.due_date], ['Erledigt', t => t.done_at]];
+    const parts = groups.map(([l, f, c]) => [l, found.filter(f), c]).filter(g => g[1].length);
+    parts.forEach(g => g[0] === 'Erledigt' && g[1].sort((a, b) => b.done_at.localeCompare(a.done_at)));
+    out.replaceChildren(...parts.length ? parts.map(([l, items, c]) => h('section', {}, h('h3', { class: c }, l), h('ul', {}, items.map(taskRow)))) : [h('p', { class: 'empty' }, q ? 'Keine Aufgabe gefunden.' : view === 'heute' ? 'Heute steht nichts an.' : 'Hier sind keine Aufgaben.')]);
+  };
+  draw();
+  return [head(V[view][0], lists.length && h('select', { 'aria-label': 'Liste filtern', onchange: e => { taskList = e.target.value; draw(); } }, h('option', { value: '' }, 'Alle Listen'), lists.map(l => h('option', { value: l, selected: l === taskList }, l))),
+      h('input', { type: 'search', placeholder: 'Suchen', 'aria-label': 'Aufgaben durchsuchen', value: taskQuery, oninput: e => { taskQuery = e.target.value.trim(); draw(); } })),
+    tabs(Object.entries(V).map(([k, x]) => [k, x[0]]), view, k => go('aufgaben/' + k)),
+    h('form', { id: 'quick', onsubmit: e => { e.preventDefault(); const title = input.value.trim(); if (!title) return editTask();
+      run(() => ask(db.from('tasks').insert({ title, list: taskList, due_date: view === 'heute' ? T : null })), 'Angelegt. Die Mail ist unterwegs.').then(ok => { if (ok && (view === 'erledigt' || view === 'woche')) go('aufgaben/alle'); }); } },
+      input, btn('Mit Details', () => editTask(null, { title: input.value.trim(), list: taskList })), h('button', { class: 'main' }, 'Anlegen')), out];
+}
+/* Spalten zum Ziehen, für Aufgaben und Vertrieb */
+function board(cols, items, colOf, card, move) {
+  return h('div', { class: 'board' }, cols.map(([k, label, note]) => {
+    const mine = items.filter(x => colOf(x) === k);
+    return h('div', { class: 'col', ondragover: e => { e.preventDefault(); e.currentTarget.classList.add('over'); }, ondragleave: e => e.currentTarget.classList.remove('over'),
+      ondrop: e => { e.preventDefault(); e.currentTarget.classList.remove('over'); const x = items.find(i => i.id === e.dataTransfer.getData('text')); if (x && colOf(x) !== k) move(x, k); } },
+      h('h3', {}, label, h('span', {}, note ? note(mine) : mine.length)),
+      mine.map(x => { const c = card(x); c.draggable = true; c.ondragstart = e => e.dataTransfer.setData('text', x.id); return c; }));
+  }));
+}
+function pageKanban() {
+  const items = D.tasks.filter(t => !t.done_at || t.done_at > new Date(Date.now() - 14 * 864e5).toISOString()).sort(taskSort);
+  return [head('Kanban', btn('Neue Aufgabe', () => editTask(null, { due_date: null }), 'main')),
+    board([...STATUS, ['fertig', 'Erledigt (14 Tage)']], items, t => t.done_at ? 'fertig' : t.status,
+      t => h('button', { type: 'button', class: 'card', onclick: () => editTask(t) }, t.title, taskInfo(t).slice(0, 3).map(s => h('small', { class: s.className }, s.textContent))),
+      (t, k) => k === 'fertig' ? toggle(t) : run(() => ask(db.from('tasks').update({ status: k, done_at: null }).eq('id', t.id))))];
+}
+let calMonth = null;
+function pageCalendar() {
+  calMonth ||= today().slice(0, 7);
+  const first = new Date(calMonth + '-01T12:00'), start = plusDays(-((first.getDay() + 6) % 7), calMonth + '-01'), cells = [];
+  for (let i = 0; i < 42; i++) {
+    const d = plusDays(i, start); if (i >= 35 && d.slice(0, 7) !== calMonth) break;
+    const ev = [...D.tasks.filter(t => t.due_date === d && !t.done_at).sort(taskSort).map(t => [(t.due_time ? t.due_time.slice(0, 5) + ' ' : '') + t.title, () => editTask(t)]),
+      ...D.documents.filter(x => x.kind === 'rechnung' && x.status === 'offen' && x.due_date === d).map(x => ['Fällig: ' + x.number, () => showDoc(x)]),
+      ...D.contracts.filter(x => x.active && x.next_date === d).map(x => ['Zahlung: ' + x.title, () => editContract(x)])];
+    cells.push(h('div', { class: 'day' + (d.slice(0, 7) !== calMonth ? ' out' : '') + (d === today() ? ' now' : '') }, h('button', { type: 'button', 'aria-label': 'Aufgabe am ' + de(d) + ' anlegen', onclick: () => editTask(null, { due_date: d }) }, Number(d.slice(8))),
+      ev.map(([t, fn]) => h('button', { type: 'button', class: 'ev', title: t, onclick: fn }, t))));
+  }
+  const to = n => { calMonth = n ? addMonths(calMonth, n) : today().slice(0, 7); render(); };
+  return [head(first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' }), h('button', { type: 'button', 'aria-label': 'Vorheriger Monat', onclick: () => to(-1) }, '‹'), btn('Heute', () => to(0)), h('button', { type: 'button', 'aria-label': 'Nächster Monat', onclick: () => to(1) }, '›')),
+    h('div', { class: 'cal' }, ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(x => h('div', { class: 'dow' }, x)), cells)];
+}
+
+/* ==================== CRM ==================== */
+const CTYPE = { kunde: 'Kunde', lead: 'Lead', inaktiv: 'Inaktiv' };
+const STAGES = [['neu', 'Neu'], ['kontakt', 'Kontaktiert'], ['angebot', 'Angebot'], ['gewonnen', 'Gewonnen'], ['verloren', 'Verloren']];
+function contactsField(value) {
+  const box = h('div'), add = (x = {}) => {
+    const mk = (k, l) => h('input', { value: x[k] || '', placeholder: l, 'aria-label': l, maxLength: 120 }), i = { name: mk('name', 'Name'), role: mk('role', 'Funktion'), email: mk('email', 'E-Mail'), phone: mk('phone', 'Telefon') };
+    const r = h('div', { class: 'check' }, Object.values(i), btn('×', () => r.remove(), 'icon')); r.lastChild.setAttribute('aria-label', 'Kontakt entfernen');
+    r.get = () => Object.fromEntries(Object.entries(i).map(([k, e]) => [k, e.value.trim()])); box.append(r); return i.name;
+  };
+  (value || []).forEach(add);
+  return { node: h('div', {}, box, btn('Kontakt hinzufügen', () => add().focus())), get: () => [...box.children].map(r => r.get()).filter(x => x.name || x.email) };
+}
+function editCustomer(c, preset) {
+  editForm({ title: c ? 'Kunde bearbeiten' : 'Neuer Kunde', wide: true, value: c || { type: 'kunde', ...preset }, fields: [
+    { k: 'name', label: 'Firma oder Name', required: true }, { k: 'type', label: 'Art', type: 'select', options: Object.entries(CTYPE) },
+    { k: 'contact', label: 'Ansprechpartner' }, { k: 'email', label: 'E-Mail', type: 'email' }, { k: 'phone', label: 'Telefon', type: 'tel' }, { k: 'street', label: 'Straße und Nr.' },
+    { k: 'zip', label: 'PLZ' }, { k: 'city', label: 'Ort' }, { k: 'country', label: 'Land', placeholder: 'nur bei Ausland' }, { k: 'vat_id', label: 'USt-IdNr.' },
+    { k: 'notes', label: 'Notiz', type: 'textarea', full: true }, { k: 'contacts', label: 'Weitere Kontakte', type: 'custom', make: contactsField }],
+    save: store('customers', c?.id), remove: c && (async () => { await drop('customers', c.id)(); go('kunden'); }) });
+}
+let custTab = 'alle', custQ = '';
+function pageCustomers() {
+  const out = h('div'), draw = () => out.replaceChildren(table([['Name', c => c.name], ['Nr.', c => c.no], ['Art', c => badge(CTYPE[c.type])], ['Ansprechpartner', c => c.contact], ['E-Mail', c => c.email], ['Telefon', c => c.phone], ['Umsatz bezahlt', c => eur(sum(D.documents.filter(d => d.customer_id === c.id && d.status === 'bezahlt'), d => d.gross)), 'num']],
+    D.customers.filter(c => (custTab === 'alle' || c.type === custTab) && `${c.name} ${c.contact} ${c.email} ${c.city} ${c.no}`.toLowerCase().includes(custQ.toLowerCase())), c => go('kunde/' + c.id), null, 'Keine Kunden gefunden.'));
+  draw();
+  return [head('Kunden', h('input', { type: 'search', placeholder: 'Suchen', 'aria-label': 'Kunden durchsuchen', value: custQ, oninput: e => { custQ = e.target.value; draw(); } }), btn('Neuer Kunde', () => editCustomer(null, custTab === 'lead' && { type: 'lead' }), 'main')),
+    tabs([['alle', 'Alle'], ['kunde', 'Kunden'], ['lead', 'Leads'], ['inaktiv', 'Inaktiv']], custTab, k => { custTab = k; render(); }), out];
+}
+function pageCustomer(id) {
+  const c = byId('customers', id); if (!c) return [head('Kunde nicht gefunden'), btn('Alle Kunden', () => go('kunden'))];
+  const mine = t => D[t].filter(x => x.customer_id === id);
+  const kind = h('select', { 'aria-label': 'Art des Eintrags' }, ['Notiz', 'Anruf', 'Termin', 'Mail'].map(k => h('option', {}, k))), note = h('input', { placeholder: 'Was ist passiert?', 'aria-label': 'Eintrag', required: true, maxLength: 1000 });
+  const box = (title, add, content) => h('div', { class: 'box' }, h('div', { class: 'head' }, h('h3', {}, title), add), content);
+  return [head(c.name, btn('Bearbeiten', () => editCustomer(c)), btn('Nachfassen', () => editTask(null, { title: 'Nachfassen: ' + c.name, customer_id: id, due_date: plusDays(7), due_time: '09:00', remind_minutes: 0 })), btn('Neues Angebot', () => editDoc(null, { kind: 'angebot', customer_id: id })), btn('Neue Rechnung', () => editDoc(null, { kind: 'rechnung', customer_id: id }), 'main')),
+    h('div', { class: 'grid2 page' },
+      box('Stammdaten', badge(CTYPE[c.type]), lines([['Kundennummer', '', c.no], c.contact && ['Ansprechpartner', '', c.contact], c.email && ['E-Mail', '', c.email], c.phone && ['Telefon', '', c.phone], (c.street || c.city) && ['Anschrift', '', [c.street, `${c.zip} ${c.city}`.trim(), c.country].filter(Boolean).join(', ')], c.vat_id && ['USt-IdNr.', '', c.vat_id], c.notes && [c.notes, 'Notiz', ''],
+        ...c.contacts.map(k => [k.name || k.email, k.role, [k.email, k.phone].filter(Boolean).join(', ')])].filter(Boolean))),
+      box('Offene Aufgaben', btn('Neu', () => editTask(null, { customer_id: id })), lines(mine('tasks').filter(t => !t.done_at).sort(taskSort).map(t => [t.title, '', t.due_date ? dateText(t) : '', () => editTask(t), isLate(t) && 'late']), 'Keine offenen Aufgaben.')),
+      box('Angebote und Rechnungen', '', lines(mine('documents').map(d => [docName(d), docState(d)[0], eur(d.gross), () => showDoc(d)]), 'Noch keine Belege.')),
+      box('Vertriebschancen', btn('Neu', () => editDeal(null, { customer_id: id })), lines(mine('deals').map(d => [d.title, STAGES.find(s => s[0] === d.stage)[1], eur(d.value), () => editDeal(d)]), 'Keine Chancen.')),
+      box('Verträge', btn('Neu', () => editContract(null, { customer_id: id, direction: 'einnahme' })), lines(mine('contracts').map(k => [k.title, k.period, eur(k.amount), () => editContract(k)]), 'Keine Verträge.')),
+      box('Kundenhistorie', '', [h('form', { class: 'check', onsubmit: e => { e.preventDefault(); run(() => ask(db.from('activities').insert({ customer_id: id, kind: kind.value, text: note.value.trim() })), 'Eingetragen.'); } }, kind, note, h('button', { class: 'main' }, 'Eintragen')),
+        lines(mine('activities').slice(0, 50).map(a => [a.text, a.kind, de(iso(new Date(a.created_at)))]), 'Noch kein Verlauf.')]))];
+}
+function editDeal(d, preset) {
+  editForm({ title: d ? 'Chance bearbeiten' : 'Neue Chance', value: d || { stage: 'neu', ...preset }, fields: [{ k: 'title', label: 'Titel', full: true, required: true }, { k: 'customer_id', label: 'Kunde oder Lead', type: 'select', nullable: true, options: custOptions() },
+    { k: 'value', label: 'Wert in €', type: 'number', min: 0 }, { k: 'stage', label: 'Phase', type: 'select', options: STAGES }, { k: 'close_date', label: 'Abschluss geplant', type: 'date' }, { k: 'notes', label: 'Notiz', type: 'textarea', full: true }],
+    save: store('deals', d?.id), remove: drop('deals', d?.id) });
+}
+function pagePipeline() {
+  return [head('Vertriebspipeline', btn('Neuer Lead', () => editCustomer(null, { type: 'lead' })), btn('Neue Chance', () => editDeal(), 'main')),
+    board(STAGES.map(([k, l]) => [k, l, m => eur0(sum(m, x => x.value))]), D.deals, d => d.stage, d => h('button', { type: 'button', class: 'card', onclick: () => editDeal(d) }, d.title, h('small', {}, [custName(d.customer_id), eur(d.value)].filter(Boolean).join(', ')), d.close_date && h('small', {}, 'Geplant: ' + de(d.close_date))),
+      (d, k) => run(() => ask(db.from('deals').update({ stage: k }).eq('id', d.id))))];
+}
+const noticeDate = k => k.end_date && plusDays(-k.notice_days, k.end_date);
+const perMonth = k => k.amount / { monatlich: 1, quartalsweise: 3, 'jährlich': 12 }[k.period];
+function editContract(k, preset) {
+  editForm({ title: k ? 'Vertrag bearbeiten' : 'Neuer Vertrag', value: k || { direction: 'ausgabe', period: 'monatlich', active: true, notice_days: 30, next_date: today(), ...preset }, fields: [{ k: 'title', label: 'Bezeichnung', full: true, required: true, placeholder: 'z. B. Hosting oder Wartungsvertrag' },
+    { k: 'direction', label: 'Art', type: 'select', options: [['ausgabe', 'Ich zahle (Abo, Kosten)'], ['einnahme', 'Kunde zahlt (Vertrag)']] }, { k: 'customer_id', label: 'Kunde', type: 'select', nullable: true, options: custOptions() },
+    { k: 'amount', label: 'Betrag in €', type: 'number', min: 0 }, { k: 'period', label: 'Zahlung', type: 'select', options: [['monatlich', 'Monatlich'], ['quartalsweise', 'Quartalsweise'], ['jährlich', 'Jährlich']] }, { k: 'next_date', label: 'Nächste Zahlung', type: 'date' }, { k: 'category', label: 'Kategorie', list: 'cats' },
+    { k: 'end_date', label: 'Läuft bis', type: 'date' }, { k: 'notice_days', label: 'Kündigungsfrist in Tagen', type: 'number', min: 0, step: 1 }, { k: 'notes', label: 'Notiz', type: 'textarea', full: true }, { k: 'active', label: 'Vertrag ist aktiv', type: 'checkbox' }],
+    save: store('contracts', k?.id), remove: drop('contracts', k?.id) });
+}
+function pageContracts(direction) {
+  const list = D.contracts.filter(k => k.direction === direction).sort((a, b) => b.active - a.active || (a.next_date || '9').localeCompare(b.next_date || '9')), out = direction === 'ausgabe', act = list.filter(k => k.active);
+  return [head(out ? 'Abos und laufende Kosten' : 'Verträge mit Kunden', btn('Neu', () => editContract(null, { direction }), 'main')),
+    h('p', { class: 'muted', style: 'margin-bottom:14px' }, `Aktiv: ${eur(sum(act, perMonth))} pro Monat, ${eur(sum(act, perMonth) * 12)} pro Jahr`),
+    table([['Bezeichnung', k => k.title], out ? ['Kategorie', k => k.category] : ['Kunde', k => custName(k.customer_id)], ['Zahlung', k => k.period], ['Nächste Zahlung', k => h('span', { class: k.active && k.next_date && k.next_date <= today() ? 'late' : '' }, de(k.next_date))], ['Kündigen bis', k => de(noticeDate(k))], ['Status', k => badge(k.active ? 'Aktiv' : 'Beendet', k.active && 'good')], ['Betrag', k => eur(k.amount), 'num'],
+      ['', k => k.active && k.next_date && k.next_date <= today() && h('button', { type: 'button', onclick: e => { e.stopPropagation(); bookContract(k); } }, 'Buchen')]], list, editContract)];
+}
+const bookContract = k => run(() => ask(db.rpc('book_contract', { contract: k.id })), 'Gebucht. Der nächste Termin ist gesetzt.');
+
+/* ==================== Angebote und Rechnungen ==================== */
+const TPL = { color: '#1f4e8c', logo_pos: 'right', invoice_prefix: 'RE-{jahr}-', offer_prefix: 'AN-{jahr}-',
+  invoice_title: 'Rechnung', offer_title: 'Angebot',
+  invoice_intro: 'Sehr geehrte Damen und Herren,\n\nvielen Dank für Ihren Auftrag. Wir berechnen Ihnen folgende Leistungen:', invoice_outro: 'Bitte überweisen Sie den Betrag bis zum {faellig} unter Angabe der Rechnungsnummer {nummer}.\n\nMit freundlichen Grüßen\n{firma}',
+  offer_intro: 'Sehr geehrte Damen und Herren,\n\nvielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen an:', offer_outro: 'Dieses Angebot gilt bis zum {faellig}. Wir freuen uns auf Ihren Auftrag.\n\nMit freundlichen Grüßen\n{firma}',
+  invoice_mail_subject: 'Rechnung {nummer} von {firma}', invoice_mail: 'Guten Tag,\n\nim Anhang erhalten Sie die Rechnung {nummer} über {betrag}. Der Betrag ist bis zum {faellig} fällig.\n\nMit freundlichen Grüßen\n{firma}',
+  offer_mail_subject: 'Angebot {nummer} von {firma}', offer_mail: 'Guten Tag,\n\nim Anhang erhalten Sie unser Angebot {nummer} über {betrag}. Es gilt bis zum {faellig}.\n\nBei Fragen melden Sie sich gerne.\n\nMit freundlichen Grüßen\n{firma}', footer: '' };
+const tpl = () => ({ ...TPL, ...S.template });
+const pre = d => d.kind === 'rechnung' ? 'invoice' : 'offer';
+const KIND = { rechnung: 'Rechnung', angebot: 'Angebot' };
+const docName = d => d.status === 'storno' ? 'Storno ' + d.number : `${KIND[d.kind]} ${d.number || '(Entwurf)'}`;
+function docState(d) {
+  if (d.status === 'entwurf') return ['Entwurf'];
+  if (d.status === 'offen') return d.due_date && d.due_date < today() ? [d.kind === 'rechnung' ? 'Überfällig' : 'Abgelaufen', 'bad'] : [d.sent_at ? 'Gesendet' : 'Offen', 'wait'];
+  return { angenommen: ['Angenommen', 'good'], abgelehnt: ['Abgelehnt', 'bad'], bezahlt: ['Bezahlt', 'good'], storniert: ['Storniert'], storno: ['Stornorechnung'] }[d.status];
+}
+const fill = (text, d) => String(text || '').replace(/\{(\w+)\}/g, (m, k) => ({ nummer: d.number || 'ENTWURF', kunde: d.customer?.name || custName(d.customer_id), ansprechpartner: d.customer?.contact || '', betrag: eur(d.gross), datum: de(d.doc_date), faellig: de(d.due_date), leistung: d.service_date, firma: (d.company || S.company).name || '' })[k] ?? m);
+function totals(items) {
+  const rates = {}; for (const i of items) { const l = round2(i.qty * i.price); rates[i.vat] = round2((rates[i.vat] || 0) + l); }
+  const net = round2(sum(Object.values(rates), x => x)), vats = Object.entries(rates).map(([r, n]) => [Number(r), round2(n * r / 100)]).filter(x => x[0]).sort((a, b) => b[0] - a[0]), vat = round2(sum(vats, x => x[1]));
+  return { net, vats, vat, gross: round2(net + vat) };
+}
+/* PDF: Aufbau der Rechnungsvorlage */
+let pdfLib;
+function loadPdf() {
+  const add = (file, integrity) => new Promise((ok, no) => document.head.append(h('script', { src: 'https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/' + file, integrity, crossOrigin: 'anonymous', onload: ok, onerror: () => { pdfLib = null; no(new Error('Das PDF-Modul konnte nicht geladen werden.')); } })));
+  return pdfLib ||= add('pdfmake.min.js', 'sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs').then(() => add('vfs_fonts.js', 'sha384-pv+tpy6KGI5sKXJDf7oGPdvyVNKYXfAmDYpZ3r3PNP0d13PJQ6YMiiAEndd5sU15'));
+}
+function pdfDefinition(d, company = { ...S.company, ...d.company, logo: S.company.logo }, t = tpl()) {
+  const c = d.customer || byId('customers', d.customer_id) || {}, s = totals(d.items), inv = d.kind === 'rechnung', storno = d.status === 'storno', color = t.color;
+  const title = storno ? 'Stornorechnung' : t[pre(d) + '_title'], L = 71, small = { fontSize: 8, color: '#555555' };
+  const info = [[storno || inv ? 'Rechnungsnummer' : 'Angebotsnummer', d.number || 'ENTWURF'], ['Datum', de(d.doc_date)], d.service_date && ['Leistungsdatum', d.service_date], !storno && d.due_date && [inv ? 'Fällig am' : 'Gültig bis', de(d.due_date)], c.no && ['Kundennummer', String(c.no)], c.vat_id && ['Ihre USt-IdNr.', c.vat_id]].filter(Boolean);
+  const address = [c.name, c.contact, c.street, `${c.zip || ''} ${c.city || ''}`.trim(), c.country].filter(Boolean).join('\n');
+  const cell = (text, alignment) => ({ text, alignment }), hd = (text, alignment) => ({ text, alignment, bold: true, color });
+  const foot = [[company.name, company.owner, company.street, `${company.zip || ''} ${company.city || ''}`], [company.phone && 'Tel. ' + company.phone, company.email, company.web], [company.bank, company.iban && 'IBAN ' + company.iban, company.bic && 'BIC ' + company.bic], [company.tax_no && 'Steuernr. ' + company.tax_no, company.vat_id && 'USt-IdNr. ' + company.vat_id, company.register]].map(x => x.map(y => (y || '').trim()).filter(Boolean).join('\n')).filter(Boolean);
+  return {
+    pageSize: 'A4', pageMargins: [L, 50, 57, 105], defaultStyle: { fontSize: 10, lineHeight: 1.2 }, info: { title: `${title} ${d.number || 'Entwurf'}`, author: company.name || '' },
+    watermark: d.number ? undefined : { text: 'ENTWURF', color: '#999999', opacity: .15 },
+    footer: (p, n) => ({ margin: [L, 12, 57, 0], stack: [{ canvas: [{ type: 'line', x1: 0, y1: 0, x2: 467, y2: 0, lineWidth: .6, lineColor: color }] }, { columns: foot.map(text => ({ text, width: '*' })), columnGap: 8, margin: [0, 7, 0, 0], ...small, fontSize: 7.5 }, t.footer && { text: t.footer, ...small, margin: [0, 4, 0, 0] }, n > 1 && { text: `Seite ${p} von ${n}`, alignment: 'right', ...small }].filter(Boolean) }),
+    content: [
+      company.logo ? { absolutePosition: { x: L, y: 36 }, columns: [...(t.logo_pos === 'left' ? [] : [{ text: '', width: '*' }]), { image: company.logo, fit: [190, 68], width: 190, alignment: t.logo_pos === 'left' ? 'left' : 'right' }] }
+        : { absolutePosition: { x: L, y: 44 }, text: company.name || '', fontSize: 17, bold: true, color, alignment: t.logo_pos === 'left' ? 'left' : 'right' },
+      { absolutePosition: { x: L, y: 134 }, text: [company.name, company.street, `${company.zip || ''} ${company.city || ''}`.trim()].filter(Boolean).join(' · '), ...small, fontSize: 7 },
+      { absolutePosition: { x: L, y: 150 }, text: address, fontSize: 11 },
+      { absolutePosition: { x: 345, y: 148 }, table: { widths: [88, 95], body: info.map(([a, b]) => [{ text: a, color: '#555555' }, { text: b, alignment: 'right' }]) }, layout: { hLineWidth: () => 0, vLineWidth: () => 0, paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 1, paddingBottom: () => 1 } },
+      { text: `${title} ${d.number || ''}`, fontSize: 17, bold: true, color, margin: [0, 212, 0, d.subject ? 2 : 12] },
+      d.subject && { text: d.subject, bold: true, margin: [0, 0, 0, 12] },
+      d.intro && { text: fill(d.intro, d), margin: [0, 0, 0, 14] },
+      { table: { headerRows: 1, dontBreakRows: true, widths: [20, '*', 'auto', 62, company.small ? 0 : 30, 68], body: [[hd('Pos.'), hd('Beschreibung'), hd('Menge', 'right'), hd('Einzelpreis', 'right'), hd(company.small ? '' : 'USt.', 'right'), hd('Betrag', 'right')],
+        ...d.items.map((i, n) => [String(n + 1), i.text, cell(`${numDe(i.qty)} ${i.unit || ''}`.trim(), 'right'), cell(eur(i.price), 'right'), cell(company.small ? '' : `${numDe(i.vat)} %`, 'right'), cell(eur(round2(i.qty * i.price)), 'right')])] },
+        layout: { hLineWidth: i => i === 1 ? 1 : .4, vLineWidth: () => 0, hLineColor: i => i === 1 ? color : '#cccccc', paddingTop: () => 5, paddingBottom: () => 4, paddingLeft: () => 3, paddingRight: () => 3 } },
+      { unbreakable: true, margin: [0, 10, 0, 16], columns: [{ text: '', width: '*' }, { width: 220, table: { widths: ['*', 'auto'], body: [...(company.small ? [] : [['Nettobetrag', cell(eur(s.net), 'right')], ...s.vats.map(([r, v]) => [`zzgl. ${numDe(r)} % USt.`, cell(eur(v), 'right')])]), [{ text: 'Gesamtbetrag', bold: true, fontSize: 12 }, { text: eur(s.gross), bold: true, fontSize: 12, alignment: 'right' }]] }, layout: 'noBorders' }] },
+      company.small && { text: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.', margin: [0, 0, 0, 10] },
+      d.outro && { text: fill(d.outro, d) }].filter(Boolean)
+  };
+}
+async function makePdf(def, how) { await loadPdf(); const p = pdfMake.createPdf(def); return new Promise((ok, no) => { try { p[how](ok); } catch (e) { no(e); } }); }
+const fileName = d => (docName(d).replace(/[^\wäöüÄÖÜß-]+/g, '_') + '.pdf');
+async function openPdf(d) {
+  const w = window.open('', '_blank'); // sofort öffnen, sonst blockiert der Browser das Fenster
+  try { const url = URL.createObjectURL(await makePdf(pdfDefinition(d), 'getBlob')); if (w) w.location = url; else h('a', { href: url, download: fileName(d) }).click(); } catch (e) { w?.close(); toast(message(e)); }
+}
+function itemsField(value) {
+  const box = h('div', { class: 'items' }, h('div', { class: 'hd' }, ['Beschreibung', 'Menge', 'Einheit', 'Preis netto', 'USt.', ''].map(x => h('span', {}, x)))), total = h('p', { class: 'num', style: 'margin-top:10px' }), small = S.company.small;
+  const get = () => [...box.children].slice(1).map(r => r.get()).filter(x => x.text || x.price);
+  const calc = () => { const t = totals(get()); total.textContent = small ? 'Gesamt ' + eur(t.gross) : `Netto ${eur(t.net)}, USt. ${eur(t.vat)}, Gesamt ${eur(t.gross)}`; };
+  const add = (x = { qty: 1, unit: 'Std.', vat: 19 }) => {
+    const mk = (k, l, type) => h('input', { value: x[k] ?? '', type: type || 'text', step: 'any', 'aria-label': l, placeholder: l, maxLength: type ? undefined : 1000 });
+    const i = { text: mk('text', 'Beschreibung'), qty: mk('qty', 'Menge', 'number'), unit: mk('unit', 'Einheit'), price: mk('price', 'Preis', 'number') };
+    const vat = h('select', { 'aria-label': 'Umsatzsteuer', disabled: small }, [19, 7, 0].map(v => h('option', { value: v, selected: v === Number(small ? 0 : x.vat) }, v + ' %')));
+    const r = h('div', {}, i.text, i.qty, i.unit, i.price, vat, btn('×', () => { r.remove(); calc(); }, 'icon')); r.lastChild.setAttribute('aria-label', 'Position entfernen');
+    r.get = () => ({ text: i.text.value.trim(), qty: Number(i.qty.value) || 0, unit: i.unit.value.trim(), price: Number(i.price.value) || 0, vat: Number(vat.value) }); box.append(r); return i.text;
+  };
+  (value?.length ? value : [undefined]).forEach(x => add(x)); calc();
+  const node = h('div', {}, box, h('div', { style: 'margin-top:8px' }, btn('Position hinzufügen', () => { add().focus(); calc(); })), total); node.addEventListener('input', calc);
+  return { node, get };
+}
+function editDoc(d, preset = {}) {
+  const kind = d?.kind || preset.kind, t = tpl(), p = pre({ kind }), days = kind === 'rechnung' ? Number(S.company.payment_days || 14) : 30;
+  const v = d || { doc_date: today(), due_date: plusDays(days), service_date: kind === 'rechnung' ? de(today()) : '', intro: t[p + '_intro'], outro: t[p + '_outro'], ...preset };
+  const e = editForm({ title: (d ? '' : 'Neu: ') + KIND[kind] + (d ? ' bearbeiten' : ''), wide: true, value: v, fields: [
+    { k: 'customer_id', label: 'Kunde', type: 'select', nullable: true, options: custOptions('Bitte wählen') }, { k: 'subject', label: 'Betreff', placeholder: 'z. B. Kassensystem Einrichtung' },
+    { k: 'doc_date', label: 'Datum', type: 'date' }, { k: 'due_date', label: kind === 'rechnung' ? 'Zahlbar bis' : 'Gültig bis', type: 'date' }, { k: 'service_date', label: 'Leistungsdatum oder Zeitraum', placeholder: 'z. B. 12.12.2026 oder Dezember 2026', full: true },
+    { k: 'items', label: 'Positionen', type: 'custom', make: itemsField }, { k: 'intro', label: 'Text davor', type: 'textarea', full: true }, { k: 'outro', label: 'Text danach', type: 'textarea', full: true }],
+    extra: () => h('div', {}, btn('PDF-Vorschau', () => { const x = e.data(); openPdf({ ...x, kind, gross: totals(x.items).gross }); })),
+    save: async x => {
+      if (!x.customer_id) throw new Error('Bitte einen Kunden auswählen. Neue Kunden legst du unter Kunden an.');
+      if (!x.items.length) throw new Error('Bitte mindestens eine Position eintragen.');
+      x.doc_date ||= today();
+      const s = await ask(d ? db.from('documents').update(x).eq('id', d.id).select().single() : db.from('documents').insert({ ...x, kind, source_id: preset.source_id || null }).select().single());
+      setTimeout(() => showDoc(s), 0); toast('Entwurf gespeichert.');
+    }, remove: drop('documents', d?.id) });
+}
+function showDoc(doc) {
+  const d = byId('documents', doc.id) || doc, inv = d.kind === 'rechnung', [state, cls] = docState(d), s = totals(d.items);
+  const err = h('p', { class: 'error', role: 'alert', hidden: true });
+  const act = (fn, reopen = true) => async () => { err.hidden = true; try { const r = await fn(); await load(); dl.close(); if (reopen) showDoc(r?.id ? r : d); } catch (e) { err.textContent = message(e); err.hidden = false; } };
+  const copy = kind => { dl.close(); const t = tpl(), p = pre({ kind }), change = kind !== d.kind; editDoc(null, { kind, customer_id: d.customer_id, subject: d.subject, items: d.items, source_id: d.id, ...(change ? {} : { intro: d.intro, outro: d.outro }) }); };
+  const rpc = (name, args) => () => ask(db.rpc(name, { doc_id: d.id, ...args }));
+  const mails = D.mails.filter(m => m.document_id === d.id).reverse(), MS = { offen: ['Wird gesendet', 'wait'], unterwegs: ['Wird gesendet', 'wait'], gesendet: ['Gesendet', 'good'], fehler: ['Fehler', 'bad'] };
+  const status = st => act(() => ask(db.from('documents').update({ status: st }).eq('id', d.id)));
+  const dl = dialog(docName(d), h('div', { class: 'stack' }, h('div', { class: 'head', style: 'margin:0' }, h('h2', {}, docName(d)), badge(state, cls)),
+    lines([['Kunde', '', d.customer?.name || custName(d.customer_id)], ['Datum', '', de(d.doc_date)], d.due_date && [inv ? 'Zahlbar bis' : 'Gültig bis', '', de(d.due_date)], d.paid_at && ['Bezahlt am', '', de(d.paid_at)], d.storno_of && ['Storniert', '', byId('documents', d.storno_of)?.number]].filter(Boolean)),
+    h('div', { class: 'scroll' }, h('table', {}, h('tbody', {}, d.items.map(i => h('tr', {}, h('td', {}, i.text), h('td', { class: 'num' }, `${numDe(i.qty)} ${i.unit || ''}`), h('td', { class: 'num' }, eur(i.qty * i.price))))), h('tfoot', {}, h('tr', {}, h('td', {}, `Gesamt (netto ${eur(s.net)})`), h('td'), h('td', { class: 'num' }, eur(d.gross)))))),
+    mails.length && h('div', {}, mails.map(m => h('p', {}, badge(...MS[m.status]), ` an ${m.recipient} am ${de(iso(new Date(m.created_at)))}`, m.status === 'fehler' && h('span', { class: 'late' }, ': ' + m.error)))),
+    d.status === 'entwurf' && h('p', { class: 'muted' }, 'Beim Fertigstellen bekommt der Beleg eine Nummer. Danach kann er nicht mehr geändert werden.'), err,
+    h('div', { class: 'actions' }, btn('Schließen', () => dl.close()), btn('PDF öffnen', () => openPdf(d)),
+      d.status !== 'entwurf' && d.status !== 'storno' && btn('Duplizieren', () => copy(d.kind)),
+      d.status === 'entwurf' && [btn('Bearbeiten', () => { dl.close(); editDoc(d); }), sure('Fertigstellen', 'Jetzt endgültig fertigstellen?', act(rpc('finalize_document')), 'main')],
+      !inv && d.status === 'offen' && [btn('Abgelehnt', status('abgelehnt')), btn('Angenommen', status('angenommen'))],
+      !inv && d.number && d.status !== 'abgelehnt' && btn('Rechnung daraus machen', () => copy('rechnung')),
+      inv && ['offen', 'bezahlt'].includes(d.status) && sure('Stornieren', 'Wirklich stornieren?', act(rpc('cancel_invoice')), ''),
+      inv && d.status === 'offen' && btn('Als bezahlt markieren', () => { dl.close(); editForm({ title: 'Zahlung eintragen', value: { date: today() }, fields: [{ k: 'date', label: 'Bezahlt am', type: 'date' }], saveText: 'Als bezahlt markieren', save: async x => { await ask(db.rpc('pay_document', { doc_id: d.id, pay_date: x.date || today() })); toast('Zahlung ist gebucht.'); } }); }),
+      d.number && btn('Per Mail senden', () => { dl.close(); sendDoc(d); }, 'main'))), true);
+}
+function sendDoc(d) {
+  const t = tpl(), p = pre(d), c = byId('customers', d.customer_id) || {}, storno = d.status === 'storno';
+  const contacts = [c.email, ...(c.contacts || []).map(x => x.email)].filter(Boolean);
+  editForm({ title: docName(d) + ' senden', wide: true, saveText: 'Jetzt senden', value: { to: contacts[0] || '', subject: storno ? `Stornorechnung ${d.number}` : fill(t[p + '_mail_subject'], d), body: storno ? `Guten Tag,\n\nim Anhang erhalten Sie die Stornorechnung ${d.number}.\n\nMit freundlichen Grüßen\n${S.company.name || ''}` : fill(t[p + '_mail'], d) },
+    fields: [{ k: 'to', label: 'An (E-Mail des Kunden)', type: 'email', required: true, full: true, hint: contacts.length > 1 ? 'Weitere Kontakte: ' + contacts.slice(1).join(', ') : '' }, { k: 'subject', label: 'Betreff', full: true, required: true }, { k: 'body', label: 'Nachricht', type: 'textarea', rows: 9, full: true }],
+    extra: () => h('p', { class: 'muted' }, 'Anhang: ' + fileName(d) + '. Absender: ' + (S.sender || 'noch nicht eingetragen (Einstellungen)')),
+    save: async x => {
+      const pdf = await makePdf(pdfDefinition(d), 'getBase64');
+      await ask(db.rpc('send_document', { doc_id: d.id, recipient: x.to, subject: x.subject, message: x.body, file_name: fileName(d), pdf }));
+      toast('Die Mail ist unterwegs.'); setTimeout(() => load().catch(() => {}), 75000);
+    } });
+}
+let docTab = 'alle';
+function pageDocs(kind) {
+  const inv = kind === 'rechnung', F = inv ? { alle: ['Alle', () => true], offen: ['Offene Zahlungen', d => d.status === 'offen'], late: ['Überfällig', d => d.status === 'offen' && d.due_date < today()], entwurf: ['Entwürfe', d => d.status === 'entwurf'] } : { alle: ['Alle', () => true], offen: ['Offen', d => d.status === 'offen'], ok: ['Angenommen', d => d.status === 'angenommen'], entwurf: ['Entwürfe', d => d.status === 'entwurf'] };
+  if (!F[docTab]) docTab = 'alle';
+  const list = D.documents.filter(d => d.kind === kind && F[docTab][1](d));
+  return [head(inv ? 'Rechnungen' : 'Angebote', btn('Vorlage', () => go('einstellungen/vorlage')), btn(inv ? 'Neue Rechnung' : 'Neues Angebot', () => editDoc(null, { kind }), 'main')), tabs(Object.entries(F).map(([k, x]) => [k, x[0]]), docTab, k => { docTab = k; render(); }),
+    table([['Nummer', d => d.number || 'Entwurf'], ['Kunde', d => d.customer?.name || custName(d.customer_id)], ['Betreff', d => d.subject], ['Datum', d => de(d.doc_date)], [inv ? 'Zahlbar bis' : 'Gültig bis', d => de(d.due_date)], ['Status', d => badge(...docState(d))], ['Betrag', d => eur(d.gross), 'num']], list, showDoc, list.length && ['Summe', '', '', '', '', '', eur(sum(list, d => d.gross))])];
+}
+
+/* ==================== Finanzen ==================== */
+function editTx(x, preset) {
+  editForm({ title: x ? 'Buchung bearbeiten' : 'Neue Buchung', value: x || { kind: 'ausgabe', tx_date: today(), ...preset }, fields: [{ k: 'kind', label: 'Art', type: 'select', options: [['ausgabe', 'Ausgabe'], ['einnahme', 'Einnahme']] }, { k: 'tx_date', label: 'Datum', type: 'date' }, { k: 'amount', label: 'Betrag in € (brutto)', type: 'number', required: true }, { k: 'category', label: 'Kategorie', list: 'cats', placeholder: 'z. B. Software' }, { k: 'description', label: 'Beschreibung', full: true }, { k: 'customer_id', label: 'Kunde', type: 'select', nullable: true, options: custOptions() }],
+    save: async d => { d.tx_date ||= today(); await store('transactions', x?.id)(d); }, remove: drop('transactions', x?.id) });
+}
+let txMonth = '';
+function pageTx() {
+  const months = [...new Set(D.transactions.map(x => x.tx_date.slice(0, 7)))], list = D.transactions.filter(x => !txMonth || x.tx_date.startsWith(txMonth)), net = x => x.kind === 'einnahme' ? Number(x.amount) : -x.amount;
+  return [head('Einnahmen und Ausgaben', h('select', { 'aria-label': 'Monat', onchange: e => { txMonth = e.target.value; render(); } }, h('option', { value: '' }, 'Alle Monate'), months.map(m => h('option', { value: m, selected: m === txMonth }, monthName(m)))),
+      btn('CSV-Export', () => csv(`Buchungen_${txMonth || 'alle'}.csv`, [['Datum', 'Art', 'Kategorie', 'Beschreibung', 'Kunde', 'Betrag'], ...list.map(x => [de(x.tx_date), x.kind, x.category, x.description, custName(x.customer_id), String(x.amount).replace('.', ',')])])), btn('Einnahme', () => editTx(null, { kind: 'einnahme' })), btn('Ausgabe', () => editTx(), 'main')),
+    table([['Beschreibung', x => x.description || x.category || KINDS[x.kind]], ['Datum', x => de(x.tx_date)], ['Kategorie', x => x.category], ['Kunde', x => custName(x.customer_id)], ['Betrag', x => h('span', { class: net(x) < 0 ? 'late' : '' }, eur(net(x))), 'num']], list, x => x.document_id ? showDoc(byId('documents', x.document_id)) : editTx(x), ['Ergebnis', '', '', '', eur(sum(list, net))])];
+}
+const KINDS = { einnahme: 'Einnahme', ausgabe: 'Ausgabe' };
+const monthSum = (m, kind, f = () => true) => sum(D.transactions.filter(x => x.kind === kind && x.tx_date.startsWith(m) && f(x)), x => x.amount);
+function editBudget(b, preset) { editForm({ title: 'Budget', value: b || preset || {}, fields: [{ k: 'category', label: 'Kategorie', list: 'cats', required: true }, { k: 'amount', label: 'Budget pro Monat in €', type: 'number', min: 0 }], save: store('budgets', b?.id), remove: drop('budgets', b?.id) }); }
+function pageBudgets() {
+  const m = today().slice(0, 7);
+  return [head('Budgets', btn('Neues Budget', () => editBudget(), 'main')), h('p', { class: 'muted', style: 'margin-bottom:14px' }, 'Ausgaben im laufenden Monat, nach Kategorie der Buchungen.'),
+    table([['Kategorie', b => b.category], ['Verbrauch', b => { const u = monthSum(m, 'ausgabe', x => x.category === b.category); return h('progress', { max: Number(b.amount) || 1, value: u, class: u > b.amount ? 'over' : '', 'aria-label': b.category }); }], ['Ausgegeben', b => eur(monthSum(m, 'ausgabe', x => x.category === b.category)), 'num'], ['Budget', b => eur(b.amount), 'num'], ['Übrig', b => { const r = b.amount - monthSum(m, 'ausgabe', x => x.category === b.category); return h('span', { class: r < 0 ? 'late' : '' }, eur(r)); }, 'num']], [...D.budgets].sort((a, b) => a.category.localeCompare(b.category, 'de')), editBudget)];
+}
+function chart(months) {
+  const data = months.map(m => [m, monthSum(m, 'einnahme'), monthSum(m, 'ausgabe')]), max = Math.max(1, ...data.flatMap(d => [d[1], d[2]])), W = 720, H = 210, bw = W / data.length, ns = 'http://www.w3.org/2000/svg';
+  const el = (t, a, text) => { const e = document.createElementNS(ns, t); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.append(text); return e; };
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H + 24}`, role: 'img', 'aria-label': 'Einnahmen und Ausgaben pro Monat', width: '100%' });
+  svg.append(el('line', { x1: 0, x2: W, y1: H, y2: H, stroke: 'var(--line)' }), el('text', { x: 0, y: 11 }, 'max. ' + eur0(max)));
+  data.forEach(([m, a, b], i) => { [[a, 'var(--accent)', 'Einnahmen'], [b, 'var(--muted)', 'Ausgaben']].forEach(([v, fill, n], j) => { const ht = Math.max(0, v) / max * (H - 24), w = bw * .32, r = el('rect', { x: i * bw + bw * .16 + j * (w + 2), y: H - ht, width: w, height: ht, rx: 3, fill }); r.append(el('title', {}, `${n} ${monthName(m)}: ${eur(v)}`)); svg.append(r); }); svg.append(el('text', { x: i * bw + bw / 2, y: H + 18, 'text-anchor': 'middle' }, monthName(m))); });
+  return h('div', {}, h('div', { style: 'margin-bottom:8px' }, [['Einnahmen', 'var(--accent)'], ['Ausgaben', 'var(--muted)']].map(([n, c]) => h('span', { class: 'key' }, h('i', { style: 'background:' + c }), n))), svg);
+}
+const lastMonths = n => Array.from({ length: n }, (_, i) => addMonths(today().slice(0, 7), i - n + 1));
+function forecast() { // nächste 3 Monate: offene Rechnungen und laufende Verträge
+  const cur = today().slice(0, 7), out = [0, 1, 2].map(i => ({ m: addMonths(cur, i), a: 0, b: 0 })), put = (d, dir, v) => { const o = out.find(x => x.m === (d.slice(0, 7) < cur ? cur : d.slice(0, 7))); if (o) o[dir === 'einnahme' ? 'a' : 'b'] += Number(v); };
+  D.documents.filter(d => d.kind === 'rechnung' && d.status === 'offen').forEach(d => put(d.due_date || today(), 'einnahme', d.gross));
+  D.contracts.filter(k => k.active && k.next_date).forEach(k => { const step = { monatlich: 1, quartalsweise: 3, 'jährlich': 12 }[k.period]; for (let m = k.next_date.slice(0, 7); m <= out[2].m; m = addMonths(m, step)) { if (k.end_date && m > k.end_date.slice(0, 7)) break; put(m, k.direction, k.amount); } });
+  return out;
+}
+let repYear = null;
+function pageReports() {
+  repYear ||= today().slice(0, 4);
+  const years = [...new Set([today().slice(0, 4), ...D.transactions.map(x => x.tx_date.slice(0, 4))])].sort().reverse(), months = Array.from({ length: 12 }, (_, i) => `${repYear}-${String(i + 1).padStart(2, '0')}`);
+  let run2 = 0; const rows = months.map(m => { const a = monthSum(m, 'einnahme'), b = monthSum(m, 'ausgabe'); run2 += a - b; return { m, a, b, c: run2 }; });
+  const cats = kind => { const o = {}; D.transactions.filter(x => x.kind === kind && x.tx_date.startsWith(repYear)).forEach(x => { o[x.category || 'Ohne Kategorie'] = (o[x.category || 'Ohne Kategorie'] || 0) + Number(x.amount); }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+  const A = sum(rows, r => r.a), B = sum(rows, r => r.b), sect = (t, c) => h('section', {}, h('h3', {}, t), c);
+  return [head('Finanzberichte', h('select', { 'aria-label': 'Jahr', onchange: e => { repYear = e.target.value; render(); } }, years.map(y => h('option', { selected: y === repYear }, y))), btn('CSV-Export', () => csv(`Bericht_${repYear}.csv`, [['Monat', 'Einnahmen', 'Ausgaben', 'Ergebnis'], ...rows.map(r => [r.m, ...[r.a, r.b, r.a - r.b].map(n => n.toFixed(2).replace('.', ','))])]))),
+    h('div', { class: 'box', style: 'margin-bottom:22px' }, chart(months)),
+    sect('Cashflow nach Monat', table([['Monat', r => monthName(r.m)], ['Einnahmen', r => eur(r.a), 'num'], ['Ausgaben', r => eur(r.b), 'num'], ['Ergebnis', r => eur(r.a - r.b), 'num'], ['Aufgelaufen', r => eur(r.c), 'num']], rows, null, ['Summe', eur(A), eur(B), eur(A - B), ''])),
+    sect('Erwarteter Cashflow (offene Rechnungen und laufende Verträge)', table([['Monat', r => monthName(r.m)], ['Einnahmen', r => eur(r.a), 'num'], ['Ausgaben', r => eur(r.b), 'num'], ['Ergebnis', r => eur(r.a - r.b), 'num']], forecast())),
+    h('div', { class: 'grid2 page' }, sect('Einnahmen nach Kategorie', table([['Kategorie', x => x[0]], ['Betrag', x => eur(x[1]), 'num']], cats('einnahme'))), sect('Ausgaben nach Kategorie', table([['Kategorie', x => x[0]], ['Betrag', x => eur(x[1]), 'num']], cats('ausgabe'))))];
+}
+
+/* ==================== Dashboard ==================== */
+function notices() {
+  const T = today(), soon = plusDays(14), out = [];
+  D.mails.filter(m => m.status === 'fehler' && m.document_id && !D.mails.some(n => n.document_id === m.document_id && n.id > m.id)).forEach(m => out.push(['Mail nicht gesendet: ' + m.subject, m.error, 'Fehler', () => showDoc(byId('documents', m.document_id)), 'late']));
+  D.documents.filter(d => d.status === 'offen' && d.due_date && d.due_date < T).forEach(d => out.push([docName(d) + (d.kind === 'rechnung' ? ' ist überfällig' : ' ist abgelaufen'), d.customer?.name, d.kind === 'rechnung' ? eur(d.gross) : '', () => showDoc(d), 'late']));
+  D.contracts.filter(k => k.active && k.next_date && k.next_date <= T).forEach(k => out.push(['Zahlung fällig: ' + k.title, 'Anklicken zum Buchen: ' + (k.direction === 'ausgabe' ? 'Abos und Kosten' : 'Verträge'), eur(k.amount), () => go(k.direction === 'ausgabe' ? 'kosten' : 'vertraege')]));
+  D.contracts.filter(k => k.active && k.end_date && noticeDate(k) >= T && noticeDate(k) <= soon).forEach(k => out.push(['Kündigungsfrist endet: ' + k.title, '', de(noticeDate(k)), () => editContract(k), 'late']));
+  D.budgets.forEach(b => { if (monthSum(T.slice(0, 7), 'ausgabe', x => x.category === b.category) > Number(b.amount)) out.push(['Budget überschritten: ' + b.category, '', '', () => go('budgets'), 'late']); });
+  return out;
+}
+const WIDGETS = {
+  kpi: ['Kennzahlen', () => { const m = today().slice(0, 7), open = D.documents.filter(d => d.kind === 'rechnung' && d.status === 'offen'), a = monthSum(m, 'einnahme'), b = monthSum(m, 'ausgabe'), k = (l, v, to) => h('button', { type: 'button', onclick: () => go(to) }, h('span', {}, l), h('strong', {}, v));
+    return h('div', { class: 'kpis' }, k('Offene Aufgaben', openTasks().length, 'aufgaben/alle'), k('Einnahmen im Monat', eur0(a), 'buchungen'), k('Ausgaben im Monat', eur0(b), 'buchungen'), k('Ergebnis im Monat', eur0(a - b), 'berichte'), k('Offene Rechnungen', eur0(sum(open, d => d.gross)), 'rechnungen'), k('Offene Chancen', eur0(sum(D.deals.filter(d => !['gewonnen', 'verloren'].includes(d.stage)), d => d.value)), 'pipeline')); }, true, true],
+  heute: ['Heute und überfällig', () => { const l = openTasks().filter(t => t.due_date && t.due_date <= today()).sort(taskSort); return lines(l.slice(0, 8).map(t => [t.title, [t.list, custName(t.customer_id)].filter(Boolean).join(', '), dateText(t), () => editTask(t), isLate(t) && 'late']), 'Heute steht nichts an.'); }],
+  hinweise: ['Benachrichtigungen', () => lines(notices().slice(0, 10), 'Alles in Ordnung.')],
+  termine: ['Nächste Termine', () => lines(openTasks().filter(t => t.due_date > today()).sort(taskSort).slice(0, 8).map(t => [t.title, custName(t.customer_id), dateText(t), () => editTask(t)]), 'Keine Termine geplant.')],
+  aktiv: ['Letzte Aktivitäten', () => lines(D.activities.slice(0, 8).map(a => [a.text, [a.kind, custName(a.customer_id)].filter(Boolean).join(', '), new Date(a.created_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }), a.customer_id && (() => go('kunde/' + a.customer_id))]), 'Noch keine Aktivitäten.')],
+  umsatz: ['Einnahmen und Ausgaben (12 Monate)', () => chart(lastMonths(12)), true],
+  zahlungen: ['Offene Zahlungen', () => lines(D.documents.filter(d => d.kind === 'rechnung' && d.status === 'offen').sort((a, b) => (a.due_date || '').localeCompare(b.due_date || '')).slice(0, 8).map(d => [d.number, `${d.customer?.name}, zahlbar bis ${de(d.due_date)}`, eur(d.gross), () => showDoc(d), d.due_date < today() && 'late']), 'Keine offenen Rechnungen.')],
+  chancen: ['Vertriebschancen', () => lines(D.deals.filter(d => !['gewonnen', 'verloren'].includes(d.stage)).sort((a, b) => b.value - a.value).slice(0, 8).map(d => [d.title, custName(d.customer_id), eur0(d.value), () => editDeal(d)]), 'Keine offenen Chancen.')]
 };
-$('#logout').onclick = () => db.auth.signOut({ scope: 'local' });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && shownFor) load().catch(() => {}); });
+const widgetList = () => { const s = (S.widgets || []).filter(w => WIDGETS[w.id]); return [...s, ...Object.keys(WIDGETS).filter(id => !s.some(w => w.id === id)).map(id => ({ id, on: true }))]; };
+function pageDashboard() {
+  const hour = new Date().getHours();
+  return [head(hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend', btn('Anpassen', customizeDash), btn('Neue Aufgabe', () => editTask(), 'main')),
+    h('div', { class: 'dash' }, widgetList().filter(w => w.on).map(({ id }) => { const [t, fn, wide, bare] = WIDGETS[id]; return bare ? h('div', { class: 'wide' }, fn()) : h('div', { class: 'box' + (wide ? ' wide' : '') }, h('h3', {}, t), fn()); }))];
+}
+function customizeDash() {
+  editForm({ title: 'Dashboard anpassen', value: { widgets: widgetList() }, fields: [{ k: 'widgets', label: 'Was soll angezeigt werden?', type: 'custom', make: list => {
+    const box = h('div', {}, list.map(w => { const c = h('input', { type: 'checkbox', checked: w.on }), r = h('div', { class: 'check' }, h('label', { class: 'inline', style: 'flex:1' }, c, WIDGETS[w.id][0]), h('button', { type: 'button', class: 'icon', 'aria-label': 'Nach oben', onclick: () => r.previousSibling?.before(r) }, '↑'), h('button', { type: 'button', class: 'icon', 'aria-label': 'Nach unten', onclick: () => r.nextSibling?.after(r) }, '↓')); r.get = () => ({ id: w.id, on: c.checked }); return r; }));
+    return { node: box, get: () => [...box.children].map(r => r.get()) }; } }], save: d => saveSettings(d) });
+}
+const saveSettings = d => ask(db.from('app_settings').update(d).eq('id', true));
+
+/* ==================== Einstellungen ==================== */
+function pageSettings(tab = 'firma') {
+  const top = [head('Einstellungen'), tabs([['firma', 'Firma'], ['vorlage', 'Vorlage'], ['daten', 'Daten und Backup']], tab, k => go('einstellungen/' + k))];
+  if (tab === 'daten') return [...top, h('div', { class: 'box stack' }, h('h3', {}, 'Backup'), h('p', {}, 'Der Gratis-Tarif von Supabase macht keine Backups. Lade regelmäßig eine Sicherung herunter.'), h('div', { class: 'actions', style: 'justify-content:flex-start' },
+    btn('Alles sichern (JSON)', () => download(`Backup_${today()}.json`, JSON.stringify({ stand: new Date().toISOString(), einstellungen: S, ...D }, null, 1), 'application/json'), 'main'),
+    btn('Kunden (CSV)', () => csv('Kunden.csv', [['Nr', 'Name', 'Art', 'Ansprechpartner', 'E-Mail', 'Telefon', 'Straße', 'PLZ', 'Ort'], ...D.customers.map(c => [c.no, c.name, c.type, c.contact, c.email, c.phone, c.street, c.zip, c.city])])),
+    btn('Rechnungen (CSV)', () => csv('Rechnungen.csv', [['Nummer', 'Datum', 'Kunde', 'Status', 'Netto', 'USt', 'Brutto', 'Bezahlt am'], ...D.documents.filter(d => d.kind === 'rechnung' && d.number).map(d => [d.number, de(d.doc_date), d.customer?.name, docState(d)[0], ...[d.net, d.vat, d.gross].map(n => String(n).replace('.', ',')), de(d.paid_at)])]))))];
+  const firm = tab === 'firma';
+  const fields = firm ? [{ k: 'name', label: 'Firmenname' }, { k: 'owner', label: 'Inhaber', hint: 'Bei Einzelunternehmen der volle Name' }, { k: 'street', label: 'Straße und Nr.' }, { k: 'zip', label: 'PLZ' }, { k: 'city', label: 'Ort' }, { k: 'phone', label: 'Telefon' }, { k: 'email', label: 'E-Mail (Antworten gehen hierhin)', type: 'email' }, { k: 'web', label: 'Webseite' },
+    { k: 'tax_no', label: 'Steuernummer' }, { k: 'vat_id', label: 'USt-IdNr.' }, { k: 'register', label: 'Handelsregister' }, { k: 'payment_days', label: 'Zahlungsziel in Tagen', type: 'number', min: 0, step: 1, empty: 14 }, { k: 'bank', label: 'Bank' }, { k: 'iban', label: 'IBAN' }, { k: 'bic', label: 'BIC' }, { k: 'small', label: 'Kleinunternehmer (§ 19 UStG, ohne Umsatzsteuer)', type: 'checkbox' }]
+    : [{ k: 'color', label: 'Farbe', type: 'color' }, { k: 'logo_pos', label: 'Logo', type: 'select', options: [['right', 'Rechts'], ['left', 'Links']] }, ...[['invoice', 'Rechnung'], ['offer', 'Angebot']].flatMap(([p, n]) => [{ k: p + '_title', label: `${n}: Überschrift` }, { k: p + '_prefix', label: `${n}: Anfang der Nummer` }, { k: p + '_intro', label: `${n}: Text davor`, type: 'textarea', full: true, rows: 4 }, { k: p + '_outro', label: `${n}: Text danach`, type: 'textarea', full: true, rows: 5 }, { k: p + '_mail_subject', label: `${n}: Betreff der Mail`, full: true }, { k: p + '_mail', label: `${n}: Text der Mail`, type: 'textarea', full: true, rows: 6 }]), { k: 'footer', label: 'Zusätzliche Fußzeile', full: true }];
+  const value = firm ? { payment_days: 14, ...S.company } : tpl(), fs = Object.fromEntries(fields.map(f => [f.k, field(f, value[f.k])])), data = () => Object.fromEntries(fields.map(f => [f.k, fs[f.k].get()]));
+  const err = h('p', { class: 'error', role: 'alert', hidden: true }), save = h('button', { class: 'main' }, 'Speichern');
+  let logo = S.company.logo || '', more = [], collect;
+  if (firm) {
+    const img = h('img', { src: logo || undefined, alt: 'Logo', hidden: !logo, style: 'max-width:200px;max-height:80px;background:#fff;padding:6px;border-radius:6px' });
+    const file = h('input', { type: 'file', accept: 'image/*', onchange: async () => { try { logo = await readLogo(file.files[0]); img.src = logo; img.hidden = false; } catch { toast('Das Bild konnte nicht gelesen werden.'); } } });
+    const sender = field({ k: 'sender', label: 'Absender für Angebote und Rechnungen', placeholder: 'MANETIQ <rechnung@deine-domain.de>', hint: 'Die Domain muss bei Resend bestätigt sein.', full: true }, S.sender), rn = field({ k: 'rn', label: 'Nächste Rechnungsnummer', type: 'number', min: 1, step: 1, empty: 1 }, S.invoice_next), an = field({ k: 'an', label: 'Nächste Angebotsnummer', type: 'number', min: 1, step: 1, empty: 1 }, S.offer_next);
+    more = [sender.node, rn.node, an.node, h('label', { class: 'full' }, 'Logo', file), img, btn('Logo entfernen', () => { logo = ''; img.hidden = true; })];
+    collect = () => ({ company: { ...data(), logo }, sender: sender.get(), invoice_next: rn.get(), offer_next: an.get() });
+  } else collect = () => ({ template: data() });
+  const form = h('form', { class: 'box stack', onsubmit: async e => { e.preventDefault(); save.disabled = true; err.hidden = true; try { await saveSettings(collect()); await load(); toast('Gespeichert.'); } catch (x) { err.textContent = message(x); err.hidden = false; save.disabled = false; } } },
+    !firm && h('p', { class: 'muted' }, 'Platzhalter: {nummer}, {kunde}, {ansprechpartner}, {betrag}, {datum}, {faellig}, {leistung}, {firma}, bei der Nummer {jahr}'), h('div', { class: 'grid2' }, fields.map(f => fs[f.k].node), more), err, h('div', { class: 'actions' }, save));
+  if (firm) return [...top, form];
+  const frame = h('iframe', { title: 'Vorschau der Vorlage' }); let timer, url, kind = 'rechnung';
+  const preview = async () => { const t = data(), p = kind === 'rechnung' ? 'invoice' : 'offer', vat = S.company.small ? 0 : 19, items = [{ text: 'Einrichtung Kassensystem', qty: 3, unit: 'Std.', price: 85, vat }, { text: 'Bondrucker', qty: 1, unit: 'Stk.', price: 199, vat }];
+    const d = { kind, number: t[p + '_prefix'].replace('{jahr}', today().slice(0, 4)) + '0001', status: 'offen', doc_date: today(), due_date: plusDays(14), service_date: de(today()), items, gross: totals(items).gross, subject: 'Beispiel', intro: t[p + '_intro'], outro: t[p + '_outro'], customer: { name: 'Musterkunde GmbH', contact: 'Erika Muster', street: 'Musterstraße 12', zip: '12345', city: 'Musterstadt', no: 1001 } };
+    try { const blob = await makePdf(pdfDefinition(d, S.company, { ...TPL, ...t }), 'getBlob'); if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); frame.src = url + '#toolbar=0&view=FitH'; } catch (e) { toast(message(e)); } };
+  form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(preview, 700); }); setTimeout(preview, 0);
+  return [...top, h('div', { class: 'split' }, form, h('div', { class: 'stack' }, h('div', { class: 'tabs', style: 'margin:0' }, btn('Vorschau Rechnung', () => { kind = 'rechnung'; preview(); }), btn('Vorschau Angebot', () => { kind = 'angebot'; preview(); }), btn('In neuem Tab', () => url && window.open(url))), frame))];
+}
+async function readLogo(file) { // verkleinern, damit PDF und Mail klein bleiben
+  const src = URL.createObjectURL(file), img = new Image(); await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src; });
+  const k = Math.min(1, 700 / (img.width || 700), 300 / (img.height || 300)), c = h('canvas', { width: Math.max(1, Math.round((img.width || 700) * k)), height: Math.max(1, Math.round((img.height || 300) * k)) });
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(src); return c.toDataURL('image/png');
+}
+
+/* ==================== Menü und Seiten ==================== */
+const ROUTES = { dashboard: pageDashboard, aufgaben: pageTasks, kanban: pageKanban, kalender: pageCalendar, kunden: pageCustomers, kunde: pageCustomer, pipeline: pagePipeline, vertraege: () => pageContracts('einnahme'), rechnungen: () => pageDocs('rechnung'), angebote: () => pageDocs('angebot'), buchungen: pageTx, kosten: () => pageContracts('ausgabe'), budgets: pageBudgets, berichte: pageReports, einstellungen: pageSettings };
+const MENU = [['dashboard', 'Dashboard'], 'Aufgaben', ['aufgaben', 'Liste'], ['kanban', 'Kanban'], ['kalender', 'Kalender'], 'Kunden', ['kunden', 'Kunden und Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebote'], ['vertraege', 'Verträge'], 'Finanzen', ['rechnungen', 'Rechnungen'], ['buchungen', 'Buchungen'], ['kosten', 'Abos und Kosten'], ['budgets', 'Budgets'], ['berichte', 'Berichte'], 'Verwaltung', ['einstellungen', 'Einstellungen']];
+const go = r => { if (location.hash === '#' + r) render(); else location.hash = r; };
+let lastRoute = '';
+function render() {
+  if (!loaded) return;
+  const hash = decodeURIComponent(location.hash.slice(1)) || 'dashboard', [name, arg] = hash.split('/'), page = ROUTES[name] || pageDashboard, late = D.documents.filter(d => d.kind === 'rechnung' && d.status === 'offen' && d.due_date < today()).length;
+  const count = { aufgaben: openTasks().filter(t => t.due_date && t.due_date <= today()).length, rechnungen: late };
+  $('#nav').replaceChildren(...MENU.map(m => typeof m === 'string' ? h('p', {}, m) : h('button', { type: 'button', 'aria-current': m[0] === name || (m[0] === 'kunden' && name === 'kunde'), onclick: () => { closeMenu(); go(m[0]); } }, h('span', {}, m[1]), h('span', {}, count[m[0]] || ''))), btn(h('span', {}, 'Design'), openDesign), btn(h('span', {}, 'Abmelden'), () => db.auth.signOut({ scope: 'local' })));
+  const opts = a => [...new Set(a.filter(Boolean))].sort().map(value => h('option', { value }));
+  $('#lists').replaceChildren(...opts(D.tasks.map(t => t.list))); $('#cats').replaceChildren(...opts([...D.transactions, ...D.contracts, ...D.budgets].map(x => x.category)));
+  const own = D.mails.filter(m => !m.recipient && ['gesendet', 'fehler'].includes(m.status)).sort((a, b) => a.id - b.id).at(-1);
+  $('#mailError').hidden = own?.status !== 'fehler'; $('#mailError').textContent = own?.status === 'fehler' ? 'Die letzte Mail an dich konnte nicht gesendet werden: ' + own.error : '';
+  $('#page').replaceChildren(...page(arg).flat().filter(Boolean));
+  if (hash !== lastRoute) { scrollTo(0, 0); lastRoute = hash; }
+}
+const closeMenu = () => { $('aside').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false'); };
+$('#menu').onclick = () => $('#menu').setAttribute('aria-expanded', $('aside').classList.toggle('open'));
+addEventListener('hashchange', render);
+
+/* ==================== Anmeldung ==================== */
+let shownFor;
+function loginError(text) { const p = $('#login .error'); p.textContent = text; p.hidden = !text; }
+function showSession(session) {
+  const id = session?.user.id || null; if (id === shownFor) return; shownFor = id;
+  $('#login').hidden = !!id; $('#app').hidden = !id;
+  if (!id) { loaded = false; $('#page').replaceChildren(); return; }
+  if (session.user.user_metadata?.design) useDesign(session.user.user_metadata.design);
+  $('#page').replaceChildren(h('p', { class: 'empty' }, 'Lädt …'));
+  load().catch(e => $('#page').replaceChildren(h('p', { class: 'error', role: 'alert' }, message(e))));
+}
+$('#login form').onsubmit = async e => {
+  e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; loginError('');
+  try { await ask(db.auth.signInWithPassword({ email: f.elements.email.value.trim(), password: f.elements.password.value })); f.reset(); } catch (x) { loginError(message(x)); } finally { b.disabled = false; }
+};
+// Beim Zurückkommen aktualisieren, aber nie während etwas eingegeben wird
+document.addEventListener('visibilitychange', () => { if (!document.hidden && loaded && !document.querySelector('dialog') && !location.hash.startsWith('#einstellungen')) load().catch(() => {}); });
 
 const cfg = window.APP_CONFIG;
-if (!cfg || cfg.url.includes('DEIN-PROJEKT') || cfg.key.includes('DEIN_KEY')) {
-  $('#login').hidden = false; $('#login button').disabled = true;
-  showError($('#login form'), 'Trage zuerst in config.js die Adresse und den Schlüssel deines Supabase-Projekts ein.');
-} else if (!window.supabase) {
-  $('#login').hidden = false; $('#login button').disabled = true;
-  showError($('#login form'), 'Die Supabase-Bibliothek konnte nicht geladen werden. Bitte neu laden.');
-} else {
+const stop = text => { $('#login').hidden = false; $('#login button').disabled = true; loginError(text); };
+if (!cfg || cfg.url.includes('DEIN-PROJEKT') || cfg.key.includes('DEIN_KEY')) stop('Trage zuerst in config.js die Adresse und den Schlüssel deines Supabase-Projekts ein.');
+else if (!window.supabase) stop('Die Supabase-Bibliothek konnte nicht geladen werden. Bitte neu laden.');
+else {
   db = window.supabase.createClient(cfg.url, cfg.key);
   // setTimeout: innerhalb dieses Rückrufs dürfen keine weiteren Supabase-Aufrufe warten
   db.auth.onAuthStateChange((_event, session) => setTimeout(() => showSession(session), 0));
