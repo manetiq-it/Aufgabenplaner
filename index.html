@@ -24,8 +24,8 @@
 }
 /* ===== Ende Design ===== */
 
-:root { color-scheme: light; --link: color-mix(in srgb, var(--accent) 80%, black); }
-:root[data-mode="dunkel"] { color-scheme: dark; --link: color-mix(in srgb, var(--accent) 50%, white); }
+:root { color-scheme: light; --link: color-mix(in srgb, var(--brand, var(--accent)) 80%, black); }
+:root[data-mode="dunkel"] { color-scheme: dark; --link: color-mix(in srgb, var(--brand, var(--accent)) 50%, white); }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 var(--font); }
@@ -201,6 +201,16 @@ thead th { background: color-mix(in srgb, var(--soft) 65%, transparent); padding
 #quick input { background: var(--panel); box-shadow: var(--shadow); padding-inline: 15px; } #quick input, #quick button { min-height: 48px; }
 .head input, .head select { background: var(--panel); } .head select { width: auto; max-width: 230px; } .head > div > button:not(.main) { background: var(--panel); box-shadow: var(--shadow); } .head > div > button:not(.main):hover { background: color-mix(in srgb, var(--accent) 14%, var(--panel)); }
 .nb { white-space: nowrap; }
+/* Inventar */
+.articles { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; }
+.article { background: var(--panel); border-radius: calc(var(--radius) + 2px); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.article > div:last-child { padding: 14px; display: grid; gap: 8px; align-content: start; }
+.photo { position: relative; height: 150px; display: grid; place-items: center; background: var(--soft); color: var(--muted); overflow: hidden; } .photo svg { width: 38px; height: 38px; } .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 8px; }
+.article .name { background: none; border: 0; padding: 0; text-align: left; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; } .article .name:hover { text-decoration: underline; }
+.facts { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; color: var(--muted); font-size: 15px; } .facts strong { color: var(--text); font-size: 18px; } .facts .badge { white-space: normal; overflow-wrap: anywhere; }
+.article a { color: var(--link); font-size: 15px; overflow-wrap: anywhere; }
+.shop { display: flex; align-items: center; gap: 14px; } .shop .photo { width: 96px; height: 96px; flex: none; border-radius: var(--radius); }
+.again { margin-top: 8px; padding: 6px 12px; font-size: 15px; }
 /* Fenster */
 dialog { border-color: color-mix(in srgb, var(--line) 80%, transparent); padding: 28px; box-shadow: 0 24px 70px rgb(0 0 0 / .35); } dialog h2 { font-size: 23px; font-weight: 700; letter-spacing: -.01em; } dialog::backdrop { background: rgb(5 8 14 / .6); backdrop-filter: blur(5px); }
 #login { background: radial-gradient(900px 500px at 50% 0, color-mix(in srgb, var(--accent) 22%, transparent), transparent); } #login form { box-shadow: 0 20px 60px rgb(0 0 0 / .18); border-color: transparent; padding: 36px; }
@@ -380,7 +390,7 @@ function openDesign() {
 }
 
 /* ==================== Daten ==================== */
-const TABLES = ['tasks', 'customers', 'deals', 'contracts', 'documents', 'transactions', 'budgets', 'activities'];
+const TABLES = ['tasks', 'customers', 'deals', 'contracts', 'documents', 'transactions', 'budgets', 'activities', 'items'];
 let D = Object.fromEntries([...TABLES, 'mails'].map(t => [t, []])), S = { company: {}, template: {} }, loaded = false;
 async function all(t, cols = '*', order = 'id') { // Supabase liefert höchstens 1000 Zeilen pro Abfrage
   const out = [];
@@ -566,6 +576,7 @@ function pageCustomer(id) {
       box('Angebote und Rechnungen', '', lines(mine('documents').map(d => [docName(d), docState(d)[0], eur(d.gross), () => showDoc(d)]), 'Noch keine Belege.')),
       box('Vertriebschancen', btn('Neu', () => editDeal(null, { customer_id: id })), lines(mine('deals').map(d => [d.title, STAGES.find(s => s[0] === d.stage)[1], eur(d.value), () => editDeal(d)]), 'Keine Chancen.')),
       box('Verträge', btn('Neu', () => editContract(null, { customer_id: id, direction: 'einnahme' })), lines(mine('contracts').map(k => [k.title, k.period, eur(k.amount), () => editContract(k)]), 'Keine Verträge.')),
+      box('Gekaufte Artikel', btn('Neu', () => editItem(null, { owner: 'kunde', customer_id: id })), lines(mine('items').map(i => [i.name, de(i.bought_on), eur(i.amount), () => editItem(i)]), 'Noch nichts gekauft.')),
       box('Kundenhistorie', '', [h('form', { class: 'check', onsubmit: e => { e.preventDefault(); run(() => ask(db.from('activities').insert({ customer_id: id, kind: kind.value, text: note.value.trim() })), 'Eingetragen.'); } }, kind, note, h('button', { class: 'main' }, 'Eintragen')),
         lines(mine('activities').slice(0, 50).map(a => [a.text, a.kind, de(iso(new Date(a.created_at)))]), 'Noch kein Verlauf.')]))];
 }
@@ -812,6 +823,73 @@ function pageReports() {
     h('div', { class: 'grid2 page' }, sect('Einnahmen nach Kategorie', table([['Kategorie', x => x[0]], ['Betrag', x => eur(x[1]), 'num']], cats('einnahme'))), sect('Ausgaben nach Kategorie', table([['Kategorie', x => x[0]], ['Betrag', x => eur(x[1]), 'num']], cats('ausgabe'))))];
 }
 
+/* ==================== Inventar ==================== */
+const OWNER = { firma: ['Firma', 'var(--k-fix)'], privat: ['Privat', 'var(--k-abo)'], kunde: ['Kunde', 'var(--g-kunden)'] };
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+/* Foto, Name und Preis aus der Shop-Seite lesen. DOMParser führt dabei keine Skripte aus. */
+function readShop(html, base) {
+  const doc = new DOMParser().parseFromString(html, 'text/html'), meta = (...n) => { for (const x of n) { const v = doc.querySelector(`meta[property="${x}"], meta[name="${x}"], meta[itemprop="${x}"]`)?.content; if (v) return v.trim(); } return ''; };
+  let product = {};
+  const walk = o => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(walk); if ([o['@type']].flat().includes('Product') && !product.name) product = o; walk(o['@graph']); walk(o.mainEntity); };
+  doc.querySelectorAll('script[type="application/ld+json"]').forEach(s => { try { walk(JSON.parse(s.textContent)); } catch {} });
+  const first = x => Array.isArray(x) ? first(x[0]) : x && typeof x === 'object' ? x.url || x.contentUrl : x, big = doc.querySelector('#landingImage, #imgBlkFront');
+  let image = meta('og:image:secure_url', 'og:image', 'twitter:image', 'image') || first(product.image) || big?.dataset.oldHires || big?.getAttribute('src') || doc.querySelector('link[rel="image_src"]')?.getAttribute('href') || '';
+  try { image = image && !image.startsWith('data:') ? new URL(image, base).href.replace(/^http:/, 'https:') : ''; } catch { image = ''; }
+  const offer = [product.offers].flat()[0] || {}, price = Number(String(meta('product:price:amount', 'og:price:amount', 'price') || offer.price || offer.lowPrice || '').replace(',', '.'));
+  const plain = t => { let x = String(t); for (let i = 0; i < 2 && /&\w+;|&#/.test(x); i++) x = new DOMParser().parseFromString(x, 'text/html').body.textContent; return x.replace(/\s+/g, ' ').trim(); };
+  return { image, name: plain(product.name || meta('og:title') || doc.querySelector('#productTitle')?.textContent || doc.title || '').slice(0, 300), price: price > 0 ? price : null };
+}
+async function fetchShop(url) {
+  const id = await ask(db.rpc('start_preview', { page_url: url }));
+  for (let i = 0; i < 16; i++) { await new Promise(r => setTimeout(r, 800)); const r = await ask(db.rpc('read_preview', { request: id })); if (r) { if (!r.html || r.status >= 400) break; return readShop(r.html, url); } }
+  return {};
+}
+function photo(i, cls = 'photo') { // Bild wird direkt vom Shop geladen, gespeichert ist nur der Link
+  const box = h('div', { class: cls }, icon('inventar')); if (!i.image_url) return box;
+  const img = h('img', { alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror: () => img.remove() }); img.src = i.image_url; box.append(img); return box;
+}
+function editItem(i, preset) {
+  let pending = null, last = i?.url || '';
+  const view = h('div', { class: 'shop full' }), note = h('p', { class: 'muted' });
+  const show = text => { view.replaceChildren(photo({ image_url: e.fs.image_url.get() }), h('div', {}, note, e.fs.url.get() && !pending && btn('Foto neu suchen', () => search(), 'again'))); if (text != null) note.textContent = text; };
+  const search = () => {
+    const url = e.fs.url.get(); if (!/^https?:\/\/\S+\.\S+/i.test(url)) return show('Bitte den ganzen Link einfügen, er beginnt mit https://'); last = url;
+    const mine = pending = fetchShop(url).then(r => { if (mine !== pending) return; pending = null; const f = e.fs; if (r.image) f.image_url.input.value = r.image; if (r.name && !f.name.input.value) f.name.input.value = r.name; if (r.price && !Number(f.amount.input.value)) f.amount.input.value = r.price;
+      show(r.image ? 'Foto gefunden. Bitte Name und Summe prüfen.' : 'Dieser Shop gibt kein Foto her. Rechtsklick auf das Bild im Shop, „Bildadresse kopieren“ und unten einfügen.'); }).catch(x => { if (mine === pending) { pending = null; show(message(x)); } }); show('Foto wird gesucht …');
+  };
+  const e = editForm({ title: i ? 'Artikel bearbeiten' : 'Neuer Artikel', value: i || { owner: 'firma', qty: 1, bought_on: today(), amount: '', ...preset }, fields: [
+    { k: 'url', label: 'Link zum Artikel', type: 'url', full: true, placeholder: 'https://…' }, { k: 'name', label: 'Artikel', full: true, max: 300 },
+    { k: 'amount', label: 'Summe in € (gesamt)', type: 'number', min: 0 }, { k: 'bought_on', label: 'Gekauft am', type: 'date' },
+    { k: 'owner', label: 'Für wen?', type: 'select', options: Object.entries(OWNER).map(([k, x]) => [k, x[0]]) }, { k: 'customer_id', label: 'Kunde', type: 'select', nullable: true, options: custOptions('Bitte wählen') },
+    { k: 'qty', label: 'Anzahl', type: 'number', min: 1, step: 1, empty: 1 }, { k: 'category', label: 'Kategorie', list: 'cats', placeholder: 'z. B. Hardware' },
+    { k: 'image_url', label: 'Link zum Foto (wird automatisch gesucht)', type: 'url', full: true }, { k: 'notes', label: 'Notiz', type: 'textarea', full: true }, ...(i?.transaction_id ? [] : [{ k: 'book', label: 'Auch als Ausgabe der Firma buchen', type: 'checkbox', full: true }])],
+    save: async d => {
+      if (pending) await pending;
+      d = e.data(); const book = d.book && d.owner !== 'privat'; delete d.book; d.bought_on ||= today(); if (!d.name) d.name = host(d.url);
+      if (!d.name) throw new Error('Bitte einen Link oder einen Namen eintragen.');
+      if (d.owner !== 'kunde') d.customer_id = null; else if (!d.customer_id) throw new Error('Bitte den Kunden auswählen.');
+      const s = await ask(i ? db.from('items').update(d).eq('id', i.id).select().single() : db.from('items').insert(d).select().single());
+      if (book) await ask(db.rpc('book_item', { item: s.id }));
+      toast(book ? 'Gespeichert und als Ausgabe gebucht.' : 'Gespeichert.');
+    }, remove: drop('items', i?.id) });
+  const sync = () => { const o = e.fs.owner.get(); e.fs.customer_id.node.hidden = o !== 'kunde'; if (e.fs.book) e.fs.book.node.hidden = o === 'privat'; };
+  e.fs.url.node.after(view); e.fs.owner.input.onchange = sync; sync(); show(i ? '' : 'Link einfügen, dann sucht die App das Foto.');
+  e.fs.url.input.oninput = () => { const u = e.fs.url.get(); if (u !== last && /^https?:\/\/\S+\.\S+/i.test(u)) { clearTimeout(e.t); e.t = setTimeout(() => { if (e.fs.url.get() !== last) search(); }, 600); } };
+  e.fs.image_url.input.onchange = () => show('');
+}
+const itemCard = i => h('article', { class: 'article' }, photo(i), h('div', {}, h('button', { type: 'button', class: 'name', onclick: () => editItem(i) }, i.name),
+  h('div', { class: 'facts' }, h('strong', {}, eur(i.amount)), h('span', {}, de(i.bought_on))), h('div', { class: 'facts' }, h('span', { class: 'badge tint', style: `--c: ${OWNER[i.owner][1]}` }, i.owner === 'kunde' ? custName(i.customer_id) || 'Kunde' : OWNER[i.owner][0]), i.qty > 1 && h('span', {}, i.qty + ' Stück'), i.transaction_id && h('span', {}, 'gebucht')),
+  i.url && h('a', { href: i.url, target: '_blank', rel: 'noopener noreferrer' }, 'Öffnen bei ' + host(i.url))));
+let itemTab = 'alle', itemQ = '';
+function pageItems() {
+  const out = h('div'), draw = () => {
+    const list = D.items.filter(i => (itemTab === 'alle' || i.owner === itemTab) && `${i.name} ${i.category} ${i.notes} ${host(i.url)} ${custName(i.customer_id)}`.toLowerCase().includes(itemQ.toLowerCase())).sort((a, b) => b.bought_on.localeCompare(a.bought_on) || b.created_at.localeCompare(a.created_at));
+    out.replaceChildren(h('p', { class: 'muted', style: 'margin-bottom:14px' }, `${list.length} Artikel, zusammen ${eur(sum(list, i => i.amount))}`), list.length ? h('div', { class: 'articles' }, list.map(itemCard)) : h('p', { class: 'empty' }, 'Noch keine Artikel. Klicke auf „Neuer Artikel“ und füge einen Link ein.'));
+  }; draw();
+  return [head('Inventar', h('input', { type: 'search', placeholder: 'Suchen', 'aria-label': 'Artikel durchsuchen', value: itemQ, oninput: e => { itemQ = e.target.value; draw(); } }), btn('Neuer Artikel', () => editItem(null, itemTab !== 'alle' && { owner: itemTab }), 'main')),
+    tabs([['alle', 'Alle'], ['firma', 'Firma'], ['privat', 'Privat'], ['kunde', 'Für Kunden']], itemTab, k => { itemTab = k; render(); }), out];
+}
+
 /* ==================== Dashboard ==================== */
 function notices() {
   const T = today(), soon = plusDays(14), out = [];
@@ -890,17 +968,18 @@ async function readLogo(file) { // verkleinern, damit PDF und Mail klein bleiben
 }
 
 /* ==================== Menü und Seiten ==================== */
-const ROUTES = { dashboard: pageDashboard, aufgaben: pageTasks, kanban: pageKanban, kalender: pageCalendar, kunden: pageCustomers, kunde: pageCustomer, pipeline: pagePipeline, vertraege: () => pageContracts('einnahme'), rechnungen: () => pageDocs('rechnung'), angebote: () => pageDocs('angebot'), buchungen: pageTx, kosten: () => pageContracts('ausgabe'), budgets: pageBudgets, berichte: pageReports, einstellungen: pageSettings };
+const ROUTES = { dashboard: pageDashboard, aufgaben: pageTasks, kanban: pageKanban, kalender: pageCalendar, kunden: pageCustomers, kunde: pageCustomer, pipeline: pagePipeline, vertraege: () => pageContracts('einnahme'), rechnungen: () => pageDocs('rechnung'), angebote: () => pageDocs('angebot'), buchungen: pageTx, kosten: () => pageContracts('ausgabe'), budgets: pageBudgets, inventar: pageItems, berichte: pageReports, einstellungen: pageSettings };
 const MENU = [ // [Überschrift, Farbe, Einträge]
   ['', '', [['dashboard', 'Dashboard']]],
   ['Aufgaben', 'aufgaben', [['aufgaben', 'Liste'], ['kanban', 'Kanban'], ['kalender', 'Kalender']]],
   ['Kunden', 'kunden', [['kunden', 'Kunden und Leads'], ['pipeline', 'Pipeline'], ['angebote', 'Angebote'], ['vertraege', 'Verträge']]],
-  ['Finanzen', 'finanzen', [['rechnungen', 'Rechnungen'], ['buchungen', 'Buchungen'], ['kosten', 'Abos und Kosten'], ['budgets', 'Budgets'], ['berichte', 'Berichte']]],
+  ['Finanzen', 'finanzen', [['rechnungen', 'Rechnungen'], ['buchungen', 'Buchungen'], ['kosten', 'Abos und Kosten'], ['inventar', 'Inventar'], ['budgets', 'Budgets'], ['berichte', 'Berichte']]],
   ['Verwaltung', 'verwaltung', [['einstellungen', 'Einstellungen'], ['design', 'Design', () => openDesign()], ['abmelden', 'Abmelden', () => db.auth.signOut({ scope: 'local' })]]]];
 const ICONS = {
   dashboard: 'M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z', aufgaben: 'M9 6h12M9 12h12M9 18h12M3 6l1.5 1.5L7 4.5M3 12l1.5 1.5L7 10.5M3 18l1.5 1.5L7 16.5', kanban: 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z', kalender: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4',
   kunden: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 0 1 0 7M18 15.5c2.500.8 4 2.500 4 5.500', pipeline: 'M3 4h18l-7 9v6l-4 2v-8z', angebote: 'M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6', vertraege: 'M4 20l4-1L20 7l-3-3L5 16zM13 20h7',
   rechnungen: 'M5 3v18l2.500-1.500L10 21l2-1.500 2 1.500 2.500-1.500L19 21V3zM9 8h6M9 12h6', buchungen: 'M7 4v14M7 4L3.500 7.500M7 4l3.500 3.500M17 20V6M17 20l-3.500-3.500M17 20l3.500-3.500', kosten: 'M20 11a8 8 0 0 0-14-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14 4l3-3M21 20v-6h-6', budgets: 'M12 3a9 9 0 1 0 9 9h-9zM16 3.500A9 9 0 0 1 20.500 8H16z', berichte: 'M4 20V10M10 20V4M16 20v-7M21 20H2',
+  inventar: 'M3 7.5L12 3l9 4.5v9L12 21l-9-4.500zM3 7.500l9 4.500 9-4.500M12 12v9',
   glocke: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 22h4', uhr: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   einstellungen: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', design: 'M12 3s7 7 7 11.500a7 7 0 0 1-14 0C5 10 12 3 12 3z', abmelden: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9' };
 const chip = (id, color) => h('span', { class: 'chip', style: color && `--c: ${color}` }, icon(id));
